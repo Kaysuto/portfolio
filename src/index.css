@@ -1,0 +1,423 @@
+/* Contournement Radix Select : forcer la scrollbar visible même quand le dropdown est ouvert */
+.radix-select-content-opened,
+body.radix-select-content-opened {
+  overflow-y: auto !important;
+}
+@import 'tailwindcss';
+@import "tw-animate-css";
+
+@layer base {
+  * {
+    border-color: var(--border);
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  }
+}
+
+:root {
+  /* Refined Noisette Color Palette - Couleurs renforcées */
+  --background: oklch(0.98 0.015 80);       /* #F9F6F0 - Fond principal plus contrasté */
+  --foreground: oklch(0.08 0.04 45);        /* #1A0F08 - Texte très sombre et fort */
+  
+  --card: oklch(0.99 0.01 80);              /* #FEFCF9 - Blanc crème */
+  --card-foreground: oklch(0.08 0.04 45);   /* #1A0F08 - Texte très sombre */
+  
+  --popover: oklch(0.96 0.02 80);           /* #F5F0E8 - Ivoire plus marqué */
+  --popover-foreground: oklch(0.08 0.04 45); /* #1A0F08 - Texte très sombre */
+  
+  --primary: oklch(0.35 0.12 42);           /* #5D3A25 - Chocolat très foncé et riche */
+  --primary-foreground: oklch(0.98 0.01 80); /* Blanc crème pour contraste */
+  
+  --secondary: oklch(0.82 0.05 60);         /* #D4BE9F - Crème plus marquée */
+  --secondary-foreground: oklch(0.08 0.04 45); /* #1A0F08 - Texte très sombre */
+  
+  --muted: oklch(0.76 0.04 55);             /* #C4B5A3 - Beige plus intense */
+  --muted-foreground: oklch(0.25 0.03 50);  /* Texte muted plus contrasté */
+  
+  --accent: oklch(0.72 0.06 55);            /* #B8956A - Accent plus profond et visible */
+  --accent-foreground: oklch(0.08 0.04 45); /* #1A0F08 - Texte très sombre */
+  
+  --destructive: oklch(0.50 0.25 25);       /* #C41E3A - Rouge plus intense */
+  --destructive-foreground: oklch(0.98 0.01 80); /* Texte blanc sur rouge */
+  
+  --border: oklch(0.70 0.04 55);            /* #B3A28F - Bordure plus forte */
+  --input: oklch(0.90 0.02 70);             /* #EDE6D8 - Input plus contrasté */
+  --ring: oklch(0.72 0.06 55);              /* Focus accent renforcé */
+  
+  --radius: 0.75rem;
+}
+
+/* Dark theme with warmer tones */
+.dark {
+  --background: oklch(0.25 0.02 45);        /* Chocolat foncé mais plus doux et plus clair */
+  --foreground: oklch(0.92 0.02 80);        /* Crème claire */
+  
+  --card: oklch(0.22 0.02 45);              /* Chocolat foncé pour cartes, plus clair */
+  --card-foreground: oklch(0.92 0.02 80);   /* Crème claire */
+  
+  --popover: oklch(0.22 0.02 45);           /* Chocolat foncé pour popovers, plus clair */
+  --popover-foreground: oklch(0.92 0.02 80); /* Crème claire */
+  
+  --primary: oklch(0.68 0.07 55);           /* Accent sophistiqué en mode sombre */
+  --primary-foreground: oklch(0.10 0.02 45); /* Chocolat très foncé */
+  
+  --secondary: oklch(0.28 0.02 50);         /* Chocolat moyen plus clair */
+  --secondary-foreground: oklch(0.92 0.02 80); /* Crème claire */
+  
+  --muted: oklch(0.30 0.02 50);             /* Chocolat-beige foncé plus clair */
+  --muted-foreground: oklch(0.65 0.03 60);  /* Beige moyen */
+  
+  --accent: oklch(0.82 0.03 60);            /* Accent clair et doux */
+  --accent-foreground: oklch(0.10 0.02 45); /* Chocolat très foncé */
+  
+  --destructive: oklch(0.65 0.2 25);        /* Rouge plus doux en dark */
+  --destructive-foreground: oklch(0.92 0.02 80); /* Crème claire */
+  
+  --border: oklch(0.35 0.02 50);            /* Bordure chocolat moyen plus clair */
+  --input: oklch(0.32 0.02 50);             /* Input chocolat moyen plus clair */
+  --ring: oklch(0.82 0.03 60);              /* Focus accent sophistiqué */
+}
+
+/* stylelint-disable at-rule-no-unknown */
+@theme {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --radius-sm: calc(var(--radius) * 0.5);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) * 1.5);
+  --radius-xl: calc(var(--radius) * 2);
+  --radius-2xl: calc(var(--radius) * 3);
+  --radius-full: 9999px;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--muted);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--accent);
+  border-radius: 4px;
+  transition: background 0.2s ease;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--primary);
+}
+
+/* Smooth scroll behavior */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Line clamp utilities */
+.line-clamp-3 {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.line-clamp-4 {
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Custom animations */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes stagger {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slideInFromLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-50px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes slideInFromRight {
+  from {
+    opacity: 0;
+    transform: translateX(50px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes float-slow {
+  0%, 100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  25% {
+    transform: translateY(-10px) rotate(90deg);
+  }
+  50% {
+    transform: translateY(-20px) rotate(180deg);
+  }
+  75% {
+    transform: translateY(-10px) rotate(270deg);
+  }
+}
+
+@keyframes float-medium {
+  0%, 100% {
+    transform: translateY(0) translateX(0);
+  }
+  25% {
+    transform: translateY(-15px) translateX(10px);
+  }
+  50% {
+    transform: translateY(-8px) translateX(-5px);
+  }
+  75% {
+    transform: translateY(-12px) translateX(8px);
+  }
+}
+
+@keyframes float-fast {
+  0%, 100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-25px) scale(1.1);
+  }
+}
+
+@keyframes bounce-slow {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-15px);
+  }
+}
+
+@keyframes pulse-slow {
+  0%, 100% {
+    opacity: 0.4;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.8;
+    transform: scale(1.05);
+  }
+}
+
+@keyframes gradient-x {
+  0%, 100% {
+    background-size: 200% 200%;
+    background-position: left center;
+  }
+  50% {
+    background-size: 200% 200%;
+    background-position: right center;
+  }
+}
+
+@keyframes card-hover {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% center;
+  }
+  100% {
+    background-position: 200% center;
+  }
+}
+
+.animate-fadeInUp {
+  animation: fadeInUp 0.8s ease-out;
+}
+
+.animate-stagger {
+  animation: stagger 0.6s ease-out;
+}
+
+.animate-fadeIn {
+  animation: fadeIn 0.6s ease-out;
+}
+
+.animate-slideInFromLeft {
+  animation: slideInFromLeft 0.8s ease-out;
+}
+
+.animate-slideInFromRight {
+  animation: slideInFromRight 0.8s ease-out;
+}
+
+.animate-scaleIn {
+  animation: scaleIn 0.6s ease-out;
+}
+
+.animate-float-slow {
+  animation: float-slow 6s ease-in-out infinite;
+}
+
+.animate-float-medium {
+  animation: float-medium 4s ease-in-out infinite;
+}
+
+.animate-float-fast {
+  animation: float-fast 3s ease-in-out infinite;
+}
+
+.animate-bounce-slow {
+  animation: bounce-slow 3s ease-in-out infinite;
+}
+
+.animate-pulse-slow {
+  animation: pulse-slow 4s ease-in-out infinite;
+}
+
+.animate-gradient-x {
+  background: linear-gradient(-45deg, var(--accent), var(--primary), var(--accent), var(--primary));
+  background-size: 400% 400%;
+  animation: gradient-x 3s ease infinite;
+}
+
+.animate-card-hover {
+  transition: all 0.3s ease;
+}
+
+.animate-card-hover:hover {
+  animation: card-hover 0.3s ease forwards;
+}
+
+.animate-shimmer {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.2) 50%,
+    transparent 100%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 2s infinite;
+}
+
+/* Stagger delay classes */
+.animate-delay-100 {
+  animation-delay: 0.1s;
+  animation-fill-mode: both;
+}
+
+.animate-delay-200 {
+  animation-delay: 0.2s;
+  animation-fill-mode: both;
+}
+
+.animate-delay-300 {
+  animation-delay: 0.3s;
+  animation-fill-mode: both;
+}
+
+.animate-delay-400 {
+  animation-delay: 0.4s;
+  animation-fill-mode: both;
+}
+
+.animate-delay-500 {
+  animation-delay: 0.5s;
+  animation-fill-mode: both;
+}
+
+.animate-delay-600 {
+  animation-delay: 0.6s;
+  animation-fill-mode: both;
+}
+
+.animate-delay-700 {
+  animation-delay: 0.7s;
+  animation-fill-mode: both;
+}
+
+.animate-delay-800 {
+  animation-delay: 0.8s;
+  animation-fill-mode: both;
+}
+
+.animate-delay-900 {
+  animation-delay: 0.9s;
+  animation-fill-mode: both;
+}
+
+.animate-delay-1000 {
+  animation-delay: 1s;
+  animation-fill-mode: both;
+}
