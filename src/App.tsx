@@ -1,7 +1,6 @@
 import { Navbar } from "@/components/Navbar"
 import { HeroSection } from "@/components/HeroSection"
 import { Footer } from "@/components/Footer"
-import { FloatingParticles } from "@/components/FloatingParticles"
 import { Toaster } from "sonner"
 import { useEffect } from "react"
 import { AboutSection, ProjectsSection, ContactSection, SectionSkeleton, Suspense } from "@/components/LazyComponents"
@@ -36,7 +35,6 @@ function App() {
 
   return (
     <div className="min-h-screen bg-background text-foreground relative overflow-hidden theme-fade">
-      <FloatingParticles />
       <div className="relative z-10">
         <Navbar />
         <main className="theme-fade" role="main">
