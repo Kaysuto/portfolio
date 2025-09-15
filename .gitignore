@@ -25,11 +25,21 @@ dist-ssr
 *.sw?
 
 .env
+# Variantes d'environnement
+.env.*
 packages
 pids
 .file-manifest
 .devcontainer/
 
+
+# Fichiers d'audit temporaires (non commit)
+repo-tree.txt
+git-status-ignored.txt
+git-clean-preview.txt
+depcheck.txt
+
+# Dossiers d'outils locaux à ignorer complètement
 
 # Fichiers vides générés automatiquement
 create-ip-whitelist.sql
