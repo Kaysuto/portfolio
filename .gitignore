@@ -40,6 +40,8 @@ git-clean-preview.txt
 depcheck.txt
 
 # Dossiers d'outils locaux à ignorer complètement
+.vercel/
+.github/
 
 # Fichiers vides générés automatiquement
 create-ip-whitelist.sql
