@@ -33,7 +33,7 @@ export default function MentionsLegales() {
 
           <div className="space-y-8">
             <header className="border-b border-border/50 pb-10">
-              <h1 className="mb-6 text-5xl font-semibold leading-[0.95] tracking-[-0.04em] md:text-7xl">
+              <h1 className="mb-6 text-3xl font-semibold leading-[1.05] tracking-[-0.035em] md:text-5xl">
                 {t(
                   <>Mentions <span className="text-accent-texte">Légales</span></>,
                   <>Legal <span className="text-accent-texte">Notice</span></>
