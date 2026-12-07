@@ -42,7 +42,7 @@ export function ProjectModal({ isOpen, onClose, project }: ProjectModalProps) {
             <span aria-hidden="true"> · </span>
             <span className="text-accent-texte">{l(STATUTS[project.status])}</span>
           </p>
-          <h2 className="mt-1 text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">{project.title}</h2>
+          <h2 className="mt-1 text-xl font-semibold tracking-tight text-foreground sm:text-2xl">{project.title}</h2>
         </header>
 
         {project.image_url && (

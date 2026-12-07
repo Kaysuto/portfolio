@@ -76,7 +76,7 @@ function CarteProjet({ project, className, onOuvrir }: CarteProps) {
           <p className="mb-1 truncate font-mono text-[11px] uppercase tracking-widest text-white/70">
             {l(project.type)} · {new Date(project.created_at).getFullYear()}
           </p>
-          <h3 className="text-xl font-semibold tracking-tight sm:text-2xl">
+          <h3 className="text-lg font-semibold tracking-tight sm:text-xl">
             <button type="button" onClick={() => onOuvrir(project)} className={cn(LIEN_PRINCIPAL, "text-left")}>
               {project.title}
               <span className="sr-only">{t(" : voir la fiche du projet", ": view project details")}</span>

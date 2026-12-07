@@ -21,7 +21,7 @@ export function SectionHeading({ title, lead, className }: SectionHeadingProps) 
   return (
     <motion.div variants={fadeInUp} className={cn("relative mb-8 md:mb-10", className)}>
       {/* `pb-3 -mb-3` rend au masque la place des jambages (le « j » de « Projets »). */}
-      <h2 className="relative overflow-hidden pb-3 -mb-3 text-5xl font-semibold leading-[0.95] tracking-[-0.04em] text-foreground md:text-7xl">
+      <h2 className="relative overflow-hidden pb-3 -mb-3 text-3xl font-semibold leading-[1.05] tracking-[-0.035em] text-foreground md:text-5xl">
         <motion.span
           className="block"
           initial={mouvementReduit ? false : { y: "110%" }}
@@ -34,7 +34,7 @@ export function SectionHeading({ title, lead, className }: SectionHeadingProps) 
       </h2>
 
       {lead && (
-        <p className="relative mt-8 max-w-2xl text-pretty text-base leading-relaxed text-muted-foreground md:text-lg">
+        <p className="relative mt-5 max-w-2xl text-pretty text-base leading-relaxed text-muted-foreground md:text-lg">
           {lead}
         </p>
       )}
