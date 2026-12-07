@@ -1,9 +1,6 @@
 import { useState, type ReactNode } from "react"
 import { motion, type Variants } from "framer-motion"
-import { ArrowRight } from "lucide-react"
-import { projects } from "@/data/projects"
 import { GitHubModal } from "@/components/ui/GitHubModal"
-import { LinkedInFooterModal } from "@/components/ui/SocialModals"
 import { SectionHeading } from "@/components/ui/SectionHeading"
 import { ParagrapheRevele } from "@/components/immersion/Texte"
 import { EASE_OUT, fadeInUp, staggerContainer, VIEWPORT } from "@/lib/animations"
@@ -15,12 +12,12 @@ import { cn } from "@/lib/utils"
  * jamais nommé : c'est privé.
  */
 const PRESENTATION: Bilingue = {
-  fr: "Mon pseudo de base, c'est Kaysuto, mais tout le monde m'appelle Kimiya : c'est plus simple à prononcer. J'ai 24 ans et ça fait plusieurs années que je travaille dans l'informatique. Au boulot, je suis informaticien polyvalent : support, parc, réseau et applis internes. Le reste du temps, je développe mes propres projets, que je dessine, code et mets en ligne moi-même.",
-  en: "My original handle is Kaysuto, but everyone calls me Kimiya: it's easier to say. I'm 24 and I've been working in IT for several years. At work, I'm an IT generalist: support, IT assets, network and internal apps. The rest of the time, I build my own projects, which I design, code and ship myself.",
+  fr: "On me connaît sous le pseudo Kaysuto, mais tout le monde m'appelle Kimiya. À 24 ans, j'ai déjà trois ans de datacenter derrière moi. Aujourd'hui informaticien polyvalent, je jongle entre le support, le réseau et les applis internes. À côté, je code depuis 13 ans, avec pas mal d'automatisation pour aller plus vite. Je conçois mes projets, je les développe, je les héberge sur mes propres serveurs et je les maintiens.",
+  en: "I go by Kaysuto online, but everyone calls me Kimiya. At 24, I already have three years in a data center behind me. Now an IT generalist, I juggle support, networking and internal apps. On the side, I've been coding for 13 years, with plenty of automation to move faster. I design my projects, build them, host them on my own servers and keep them running.",
 }
 /**
  * D'où vient chaque compétence. Deux diplômes, un poste en datacenter, et le
- * développement fullstack, le seul appris en autodidacte.
+ * développement fullstack, appris sur mes propres projets.
  */
 const PARCOURS: { quand: Bilingue; source: Bilingue; acquis: Bilingue }[] = [
   {
@@ -43,22 +40,12 @@ const PARCOURS: { quand: Bilingue; source: Bilingue; acquis: Bilingue }[] = [
   },
   {
     quand: { fr: "En continu", en: "Ongoing" },
-    source: { fr: "En autodidacte", en: "Self-taught" },
-    acquis: { fr: "Le développement fullstack", en: "Full-stack development" },
+    source: { fr: "Mes propres projets", en: "My own projects" },
+    acquis: { fr: "Le développement fullstack et l'automatisation", en: "Full-stack development and automation" },
   },
 ]
 
-/** Trois captures en éventail sous la présentation : celles qui suivent le projet phare du hero. */
-const APERCUS = projects.filter((projet) => projet.image_url).slice(1, 4)
-
-/** Inclinaison de chaque capture, au repos puis écartée au survol du lien. */
-const EVENTAIL = [
-  "-rotate-8 -translate-x-12 translate-y-2 group-hover:-rotate-12 group-hover:-translate-x-20",
-  "rotate-0 z-10 group-hover:-translate-y-2",
-  "rotate-8 translate-x-12 translate-y-2 group-hover:rotate-12 group-hover:translate-x-20",
-]
-const CARTE_EVENTAIL =
-  "absolute inset-0 m-auto aspect-[16/10] w-44 rounded-xl shadow-xl ring-1 ring-border transition-transform duration-500 ease-[cubic-bezier(0.23,1,0.32,1)]"
+const TUILE = "rounded-2xl border border-border bg-card"
 
 /** La ligne du parcours se trace de gauche à droite (de haut en bas sur mobile) avant que les étapes n'arrivent. */
 const trait: Variants = {
@@ -74,8 +61,8 @@ const LIEN_TEXTE =
   "rounded-sm text-foreground underline decoration-accent/60 underline-offset-4 transition-colors hover:decoration-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
 
 export function AboutSection() {
-  // Comme partout sur le site, GitHub et LinkedIn s'ouvrent après une confirmation.
-  const [modale, setModale] = useState<"github" | "linkedin" | null>(null)
+  // Comme partout sur le site, GitHub s'ouvre après une confirmation.
+  const [modale, setModale] = useState<"github" | null>(null)
   const { langue, t, l } = useLangue()
 
   return (
@@ -87,23 +74,37 @@ export function AboutSection() {
         viewport={VIEWPORT}
         variants={staggerContainer}
       >
-        {/* Mobile : titre, portrait, puis le texte. Grand écran : le portrait à gauche, le titre et les métiers à droite. */}
-        <div className="grid items-start gap-y-8 lg:grid-cols-[22rem_1fr] lg:grid-rows-[auto_1fr] lg:gap-x-16 lg:gap-y-0">
-          <SectionHeading
-            className="mb-0 md:mb-0 lg:col-start-2 lg:mb-8"
-            title={t(<>À propos de <span className="text-accent-texte">moi</span></>, <>About <span className="text-accent-texte">me</span></>)}
-          />
+        {/*
+          Qui je suis : portrait à gauche, texte à droite. Sur mobile, le texte
+          passe avant le portrait. Les projets restent dans leur section.
+        */}
+        <div className="grid items-center gap-8 md:grid-cols-[14rem_1fr] md:gap-10 lg:grid-cols-[16rem_1fr]">
+          <div className="md:col-start-2 md:row-start-1">
+            <SectionHeading
+              className="mb-5 md:mb-5"
+              title={t(<>À propos de <span className="text-accent-texte">moi</span></>, <>About <span className="text-accent-texte">me</span></>)}
+            />
+            <motion.div variants={fadeInUp}>
+              <ParagrapheRevele
+                key={langue}
+                texte={l(PRESENTATION)}
+                className="max-w-[62ch] text-base font-normal leading-relaxed text-foreground text-pretty md:text-lg md:leading-relaxed"
+              />
+            </motion.div>
+          </div>
 
           <motion.figure
             variants={fadeInUp}
-            className="relative mx-auto w-full max-w-xs lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:max-w-none"
+            className={cn(
+              TUILE,
+              "relative flex aspect-square max-w-sm flex-col justify-end overflow-hidden md:col-start-1 md:row-start-1 md:aspect-[4/5] md:max-w-none"
+            )}
           >
             {/* Halo sable derrière le personnage, plus dense au niveau du buste. */}
             <div
               aria-hidden="true"
-              className="absolute -inset-x-[10%] top-[10%] bottom-0 -z-10 bg-[radial-gradient(60%_55%_at_50%_60%,color-mix(in_oklch,var(--accent)_30%,transparent),transparent_70%)]"
+              className="absolute inset-0 bg-[radial-gradient(70%_55%_at_50%_55%,color-mix(in_oklch,var(--accent)_28%,transparent),transparent_72%)]"
             />
-            {/* Sur mobile, le cadre est carré : le personnage est recadré sur le buste. */}
             <img
               src="/personnage/kimiya-portrait.webp"
               alt={t("Portrait de Kimiya, dessiné", "Illustrated portrait of Kimiya")}
@@ -111,59 +112,16 @@ export function AboutSection() {
               height={1200}
               loading="lazy"
               decoding="async"
-              className="block aspect-square w-full object-cover object-top [mask-image:linear-gradient(#000_72%,transparent)] lg:aspect-[4/5]"
+              className="absolute inset-x-0 top-0 bottom-11 h-[calc(100%-2.75rem)] w-full object-cover object-top [mask-image:linear-gradient(#000_70%,transparent)]"
             />
-            <figcaption className="-mt-2 flex items-baseline justify-between gap-4 border-t border-border pt-3.5 text-sm text-muted-foreground">
-              <span className="font-mono text-xs uppercase tracking-[0.14em] text-accent-texte">France</span>
-              <span>
-                <button type="button" onClick={() => setModale("github")} className={LIEN_TEXTE}>
-                  GitHub
-                </button>
-                <span aria-hidden="true"> · </span>
-                <button type="button" onClick={() => setModale("linkedin")} className={LIEN_TEXTE}>
-                  LinkedIn
-                </button>
-              </span>
+            <figcaption className="relative flex items-baseline justify-between gap-4 border-t border-border px-4 py-3 text-sm text-muted-foreground">
+              <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-accent-texte">France</span>
+              <button type="button" onClick={() => setModale("github")} className={LIEN_TEXTE}>
+                GitHub
+              </button>
             </figcaption>
           </motion.figure>
 
-          <div className="lg:col-start-2">
-            <motion.div variants={fadeInUp} className="mb-10">
-              <ParagrapheRevele
-                key={langue}
-                texte={l(PRESENTATION)}
-                className="max-w-[52ch] text-xl font-normal leading-relaxed tracking-tight text-foreground text-pretty md:text-2xl md:leading-[1.45]"
-              />
-            </motion.div>
-
-            <motion.button
-              variants={fadeInUp}
-              type="button"
-              onClick={() => document.getElementById("projets")?.scrollIntoView({ behavior: "smooth" })}
-              className="group flex w-full items-center justify-between gap-8 rounded-sm border-t border-border pt-8 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <span>
-                <span className="block font-mono text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground">
-                  {t("Ce que je construis", "What I build")}
-                </span>
-                <span className="mt-3 flex items-center gap-2 text-2xl font-semibold tracking-tight text-foreground">
-                  {t("Voir mes projets", "See my projects")}
-                  <ArrowRight className="size-5 text-accent-texte transition-transform duration-300 group-hover:translate-x-1" />
-                </span>
-              </span>
-              <span aria-hidden="true" className="relative hidden h-36 w-72 shrink-0 sm:block">
-                {APERCUS.map((projet, index) => (
-                  <img
-                    key={projet.id}
-                    src={projet.image_url}
-                    alt=""
-                    loading="lazy"
-                    className={cn(CARTE_EVENTAIL, EVENTAIL[index], "object-cover object-top")}
-                  />
-                ))}
-              </span>
-            </motion.button>
-          </div>
         </div>
 
         {/*
@@ -192,7 +150,7 @@ export function AboutSection() {
                   <span className="relative size-[11px] rounded-full bg-accent ring-4 ring-background" />
                 </span>
                 <p className="font-mono text-xs tabular-nums text-accent-texte">{l(quand)}</p>
-                <p className="mt-2 text-lg font-semibold tracking-tight text-foreground text-balance md:text-xl">{l(acquis)}</p>
+                <p className="mt-2 text-base font-semibold tracking-tight text-foreground text-balance md:text-lg">{l(acquis)}</p>
                 <p className="mt-1.5 max-w-[32ch] text-sm/relaxed text-muted-foreground text-pretty">{l(source)}</p>
               </motion.li>
             )
@@ -201,7 +159,6 @@ export function AboutSection() {
       </motion.div>
 
       <GitHubModal isOpen={modale === "github"} onClose={() => setModale(null)} />
-      <LinkedInFooterModal isOpen={modale === "linkedin"} onClose={() => setModale(null)} />
     </section>
   )
 }
