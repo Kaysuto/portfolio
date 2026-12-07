@@ -2,37 +2,41 @@
 
 [![Lighthouse](https://img.shields.io/badge/Lighthouse-100%25-brightgreen?logo=lighthouse&logoColor=white)](https://kaysuto.fr)
 [![React](https://img.shields.io/badge/React-19-blue?logo=react&logoColor=white)](https://reactjs.org)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5-blue?logo=typescript&logoColor=white)](https://typescriptlang.org)
-[![Vite](https://img.shields.io/badge/Vite-6-purple?logo=vite&logoColor=white)](https://vitejs.dev)
+[![TypeScript](https://img.shields.io/badge/TypeScript-6-blue?logo=typescript&logoColor=white)](https://typescriptlang.org)
+[![Vite](https://img.shields.io/badge/Vite-8-purple?logo=vite&logoColor=white)](https://vitejs.dev)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind-4-teal?logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
 
 Portfolio moderne et performant (score Lighthouse 100%) avec thème dark/light, animations fluides et support PWA. 🚀
 
 ## 🛠️ Stack
 
-React 19 · TypeScript 5 · Vite 6 · Tailwind CSS 4 · React Router 6 · Radix UI · Phosphor Icons
+React 19 · TypeScript 6 · Vite 8 · Tailwind CSS 4 · React Router 7 · Framer Motion · shadcn/Radix UI · Sonner · Phosphor Icons
 
 ## ⚡ Démarrage
 
 ```bash
 npm install
-npm run dev       # Dev server — port 5000
-npm run build     # tsc + vite build
-npm run preview   # Prévisualiser le build
-npm run lint      # ESLint
+npm run dev        # serveur de dev — port 5173
+npm run typecheck  # tsc --noEmit
+npm run lint       # ESLint
+npm run build      # build de production dans dist/
+npm run preview    # prévisualiser le build
 ```
 
 ## 📁 Structure
 
 ```
 src/
-├── components/     # Sections UI (Hero, About, Projects, Contact…) + ui/
-├── admin/          # Interface d'administration (lazy-loaded)
-├── hooks/          # Hooks personnalisés (theme, mobile, auth…)
-├── lib/            # Config & utilitaires (supabase, theme, queryClient)
-├── pages/          # Pages publiques (Bio, CV, Mentions légales)
-└── data/           # Données statiques (projets, liens)
-public/             # manifest.json, sw.js, icons, robots, sitemap
+├── components/     # Sections (Hero, À propos, Stack, Projets, Loisirs, Contact…) + ui/
+├── hooks/          # Hooks (thème, titre, SEO, modales)
+├── lib/            # Utilitaires (thème, langue FR/EN, avis Supabase, schéma contact)
+├── pages/          # Pages secondaires (Bio, CV, Mentions légales)
+├── routes/         # Chargement différé des pages
+├── services/       # Liens de la page Bio
+└── data/           # Données statiques (projets, stack, loisirs, liens)
+api/contact.ts      # Endpoint du formulaire de contact
+supabase/avis.sql   # Schéma de la table des avis
+public/             # manifest.json, sw.js, icônes, robots, sitemap
 ```
 
 ## ✨ Fonctionnalités
@@ -54,12 +58,7 @@ npm run build
 
 ## 🔐 Variables d'environnement
 
-Copier `.env.example` en `.env.local` et remplir :
-
-```
-VITE_SUPABASE_URL=
-VITE_SUPABASE_ANON_KEY=
-```
+Copier `.env.example` en `.env.local` et remplir. `VITE_SUPABASE_URL` et `VITE_SUPABASE_ANON_KEY` activent les avis ; sans elles, la section se masque. Les variables Brevo et Upstash servent au formulaire de contact (`api/contact.ts`).
 
 ## 📄 Licence
 
