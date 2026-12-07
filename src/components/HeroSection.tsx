@@ -10,22 +10,32 @@ import { EASE_OUT } from "@/lib/animations"
 import { useLangue, type Bilingue, type Langue } from "@/lib/langue"
 import { cn } from "@/lib/utils"
 
-/** Ce que je fais, en actions concrètes. Toutes se lisent après « Je » (« I » en anglais) ; 30 caractères au plus pour tenir sur une ligne. */
+/** Ce que je fais, en actions concrètes. Toutes se lisent après « Je » ou « J' » (« I » en anglais) ; 30 caractères au plus pour tenir sur une ligne. */
 const TEXTES_ANIMES: Bilingue[] = [
   { fr: "construis des sites de A à Z", en: "build websites end to end" },
-  { fr: "monte des serveurs Minecraft", en: "run Minecraft servers" },
-  { fr: "code un launcher en Rust", en: "code a launcher in Rust" },
-  { fr: "sécurise des serveurs Linux", en: "secure Linux servers" },
+  { fr: "adapte l'outil à l'appareil", en: "pick the right tool per device" },
+  { fr: "code pour chaque plateforme", en: "build for every platform" },
+  { fr: "code des apps", en: "build apps" },
+  { fr: "monte des serveurs", en: "set up servers" },
+  { fr: "sécurise des serveurs", en: "secure servers" },
+  { fr: "auto-héberge mes services", en: "self-host my services" },
+  { fr: "automatise, même pour d'autres", en: "automate, for others too" },
+  { fr: "automatise mes releases", en: "automate my releases" },
+  { fr: "intègre des paiements Stripe", en: "integrate Stripe payments" },
+  { fr: "développe des bots Discord", en: "build Discord bots" },
+  { fr: "conçois des bases de données", en: "design databases" },
+  { fr: "déploie derrière Cloudflare", en: "deploy behind Cloudflare" },
+  { fr: "écris des Workers Cloudflare", en: "write Cloudflare Workers" },
+  { fr: "publie de l'open source", en: "ship open source" },
   { fr: "dépanne postes et réseaux", en: "fix computers and networks" },
   { fr: "branche des objets connectés", en: "wire up IoT devices" },
-  { fr: "dessine en pixel art", en: "draw pixel art" },
   { fr: "fais d'une idée un produit", en: "turn ideas into products" },
 ]
 
 /** Repères affichés dans leur tuile. */
 const REPERES: { valeur: number; libelle: Bilingue }[] = [
   { valeur: 24, libelle: { fr: "ans", en: "years old" } },
-  { valeur: 13, libelle: { fr: "ans de code en autodidacte", en: "years of self-taught coding" } },
+  { valeur: 13, libelle: { fr: "ans de code", en: "years of coding" } },
   { valeur: projects.length, libelle: { fr: "projets réalisés", en: "projects built" } },
 ]
 
@@ -119,6 +129,8 @@ function TexteTape() {
   const [texteAffiche, setTexteAffiche] = useState("")
   const [estEnSuppression, setEstEnSuppression] = useState(false)
   const texteCourant = l(TEXTES_ANIMES[indexTexteCourant])
+  // Élision : « J'intègre », pas « Je intègre ». Le sujet change quand le texte est vide, donc sans saut visible.
+  const sujet = l({ fr: /^[aeiouéèêàâîôû]/i.test(texteCourant) ? "J'" : "Je ", en: "I " })
 
   useEffect(() => {
     const vitesseFrappe = estEnSuppression ? 30 : 60
@@ -140,14 +152,17 @@ function TexteTape() {
   }, [texteAffiche, texteCourant, estEnSuppression])
 
   return (
-    <span className="font-medium inline-block text-foreground">
-      {texteAffiche}
-      <motion.span
-        animate={{ opacity: [1, 0, 1] }}
-        transition={{ duration: 0.8, repeat: Infinity }}
-        className="inline-block w-[3px] h-5 md:h-7 ml-0.5 align-middle rounded-full bg-accent-texte"
-      />
-    </span>
+    <>
+      {sujet}
+      <span className="font-medium inline-block text-foreground">
+        {texteAffiche}
+        <motion.span
+          animate={{ opacity: [1, 0, 1] }}
+          transition={{ duration: 0.8, repeat: Infinity }}
+          className="inline-block w-[3px] h-4 md:h-6 ml-0.5 align-middle rounded-full bg-accent-texte"
+        />
+      </span>
+    </>
   )
 }
 
@@ -391,6 +406,14 @@ function SceneLanterne({
   )
 }
 
+/**
+ * Fondu du bas, en masque plutôt qu'en dégradé vers `bg-background` : le fond du
+ * hero devient transparent et laisse voir le grain de la page, comme À propos.
+ * Pas de marche visible à la jonction.
+ */
+const FONDU_BAS =
+  "[mask-image:linear-gradient(to_bottom,#000_calc(100%_-_10rem),transparent)] md:[mask-image:linear-gradient(to_bottom,#000_calc(100%_-_18rem),transparent)]"
+
 export function HeroSection() {
   const navigate = useNavigate()
   const { langue, t, l } = useLangue()
@@ -407,18 +430,19 @@ export function HeroSection() {
   return (
     <section ref={ref} id="accueil" className="relative flex min-h-[100svh] flex-col overflow-hidden">
       {/* Mobile : trame de grille discrète. Grand écran : la scène du personnage en fond, en parallaxe. */}
-      <div aria-hidden="true" className="fond-grille pointer-events-none absolute inset-0 md:hidden" />
-      <div className="absolute inset-0 hidden md:block">
+      <div aria-hidden="true" className={cn("fond-grille pointer-events-none absolute inset-0 md:hidden", FONDU_BAS)} />
+      <div className={cn("absolute inset-0 hidden md:block", FONDU_BAS)}>
         <SceneLanterne cadrage="fond" defilement={scrollYProgress}>
-          {/* La bulle flotte juste au-dessus de la tête du personnage (74 % ; 44 %). */}
-          <Bienvenue className="bottom-[58%] left-[74%] w-60 origin-bottom -translate-x-1/2 rounded-b-2xl" />
+          {/* Tête du personnage vers (74 % ; 41 %). La bulle se pose en haut à gauche, du côté de son regard,
+              et son coin pointu en bas à droite désigne la tête. */}
+          <Bienvenue className="bottom-[60%] right-[26.5%] w-56 origin-bottom-right rounded-bl-2xl rounded-br-sm" />
         </SceneLanterne>
       </div>
 
       {/* Voile à gauche sur grand écran : le texte reste lisible sur le ciel, la scène garde sa droite. */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 hidden bg-linear-to-r from-background/75 via-background/30 to-transparent md:block"
+        className={cn("pointer-events-none absolute inset-0 hidden bg-linear-to-r from-background/75 via-background/30 to-transparent md:block", FONDU_BAS)}
       />
 
       <motion.div
@@ -431,11 +455,11 @@ export function HeroSection() {
         {/* Présentation, posée directement sur la scène, sans carte, à gauche ; la barre suit juste en dessous. */}
         <motion.div variants={tuile} className="max-w-xl">
           <p className="font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">{t("Informaticien polyvalent", "IT generalist")}</p>
-          <h1 className="mt-3 text-6xl font-semibold leading-[0.9] tracking-[-0.05em] md:text-7xl lg:text-8xl">
+          <h1 className="mt-3 text-5xl font-semibold leading-[0.9] tracking-[-0.05em] md:text-6xl lg:text-7xl">
             <LettresMontantes texte="Kimiya" delai={0.2} className="text-accent-texte" />
           </h1>
-          <p className="mt-6 text-lg tracking-tight text-muted-foreground md:text-2xl">
-            {t("Je", "I")} <TexteTape key={langue} />
+          <p className="mt-5 text-base tracking-tight text-muted-foreground md:text-xl">
+            <TexteTape key={langue} />
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             {/* `px-4` : la flèche, enveloppée, n'est plus l'enfant direct que `has-[>svg]` attend. */}
@@ -468,7 +492,7 @@ export function HeroSection() {
               <div key={libelle.fr} className="flex flex-col">
                 <dt className="order-2 mt-1.5 text-xs text-muted-foreground">{l(libelle)}</dt>
                 <dd className="order-1">
-                  <NombreRouleaux valeur={valeur} delai={0.6 + index * 0.15} deuxChiffres={false} className="text-4xl" />
+                  <NombreRouleaux valeur={valeur} delai={0.6 + index * 0.15} deuxChiffres={false} className="text-3xl" />
                 </dd>
               </div>
             ))}
