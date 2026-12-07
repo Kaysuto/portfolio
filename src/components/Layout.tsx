@@ -5,7 +5,6 @@ import { BackToTop } from './BackToTop';
 import { LecteurAudio } from './LecteurAudio';
 import { Toaster } from './ui/sonner';
 import { MotionConfig } from 'framer-motion';
-import { BarreProgression } from './immersion/BarreProgression';
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -21,7 +20,6 @@ export function Layout({ children }: LayoutProps) {
             z-10. La couche est `fixed` : aucun ancêtre ne porte de `transform` ni
             de `filter`, son bloc conteneur reste donc bien le viewport. */}
         <div className="fond-grain" aria-hidden="true" />
-        <BarreProgression />
         {/* pb : réserve la hauteur de la barre d'onglets mobile flottante — 3.5rem
             de haut, 0.75rem détachée du bas, plus une marge de respiration. */}
         <div className="relative z-10 pb-[calc(env(safe-area-inset-bottom,0px)+5.5rem)] md:pb-0">
