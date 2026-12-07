@@ -100,7 +100,7 @@ const BioPage: React.FC = () => {
               <p className="font-mono text-xs font-medium uppercase tracking-[0.3em] text-accent-texte mb-5">
                 Bio
               </p>
-              <h1 className="overflow-hidden pb-2 -mb-2 text-6xl font-semibold leading-[0.95] tracking-[-0.05em] md:text-8xl">
+              <h1 className="overflow-hidden pb-2 -mb-2 text-5xl font-semibold leading-[0.95] tracking-[-0.05em] md:text-6xl">
                 <motion.span
                   className="block"
                   initial={{ y: '110%' }}
@@ -115,13 +115,13 @@ const BioPage: React.FC = () => {
               </h1>
               <p className="mt-6 max-w-xl text-base leading-relaxed text-muted-foreground md:text-lg">
                 {t(
-                  "Retrouvez-moi sur mes différentes plateformes et projets.",
-                  "Find me across my platforms and projects."
+                  "Tous mes liens, au même endroit.",
+                  "All my links, in one place."
                 )}
               </p>
             </div>
             <p
-              className="texte-contour pointer-events-none absolute -top-6 right-0 select-none text-[8rem] font-semibold leading-none tracking-[-0.06em] tabular-nums md:text-[13rem]"
+              className="texte-contour pointer-events-none absolute -top-6 right-0 select-none text-[6rem] font-semibold leading-none tracking-[-0.06em] tabular-nums md:text-[9rem]"
               title={t(`${nombreTotal} liens`, `${nombreTotal} links`)}
             >
               {String(nombreTotal).padStart(2, '0')}
