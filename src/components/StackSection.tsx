@@ -62,7 +62,7 @@ const TOUTES_TECHS = [...STRATES.flatMap((strate) => strate.techs), ...ATELIER.t
  * y compris au survol — les blanchir toutes effaçait le bleu de React, l'orange
  * de Cloudflare, etc.
  */
-const MARQUES_SOMBRES = new Set(["nextdotjs", "tanstack", "shadcnui", "vercel", "jetbrains", "github", "obsstudio"])
+const MARQUES_SOMBRES = new Set(["nextdotjs", "tanstack", "shadcnui", "framer", "rust", "vercel", "jetbrains", "github", "obsstudio"])
 
 /** Classe d'une icône Simple Icons de marque sombre, à blanchir en thème sombre. */
 const classeIcone = (tech: Tech) => (!tech.iconUrl && MARQUES_SOMBRES.has(tech.slug) ? "dark:brightness-0 dark:invert" : "")
@@ -97,7 +97,7 @@ function CarteStrate({ strate, index, onClic }: { strate: Strate; index: number;
 
       <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
         <span className="font-mono text-xs font-medium tracking-[0.2em] text-accent-texte">{strate.niveau}</span>
-        <h3 className="text-2xl font-semibold tracking-tight text-foreground md:text-3xl">{l(strate.title)}</h3>
+        <h3 className="text-xl font-semibold tracking-tight text-foreground md:text-2xl">{l(strate.title)}</h3>
         <span className="ml-auto font-mono text-xs text-muted-foreground tabular-nums">
           {surDeuxChiffres(strate.techs.length)}
         </span>
@@ -164,12 +164,12 @@ export function StackSection() {
           />
         </motion.div>
 
-        {/* Les strates du produit, de la surface au socle */}
+        {/* Les strates du produit, du front au serveur */}
         <motion.div
           variants={fadeInUp}
           className="flex flex-col items-start py-10 border-t border-border/60"
         >
-          <RailLabel>{t("De la surface au socle", "From surface to bedrock")}</RailLabel>
+          <RailLabel>{t("Du front au serveur", "From front end to server")}</RailLabel>
 
           {/*
             L'axe de profondeur vit dans une gouttière de 6 rem à gauche : le
@@ -183,11 +183,11 @@ export function StackSection() {
               aria-hidden="true"
             >
               <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
-                Surface
+                Front
               </span>
               <span className="my-3 w-px flex-1 bg-linear-to-b from-border to-accent/60" />
               <span className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted-foreground">
-                {t("Socle", "Bedrock")}
+                {t("Serveur", "Server")}
               </span>
             </div>
 
