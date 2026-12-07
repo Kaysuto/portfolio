@@ -32,13 +32,12 @@ import {
   Gamepad2,
   Radio,
   Headset,
-  Dumbbell
+  Dumbbell,
+  Mail
 } from 'lucide-react';
-import { LinkedinLogo as Linkedin } from '@phosphor-icons/react';
 import { Button } from '@/components/ui/button';
 import { TechModal } from '@/components/ui/TechModal';
 import { useSeo } from '@/hooks/useSeo';
-import { LinkedInFooterModal } from '@/components/ui/SocialModals';
 import { EASE_OUT } from '@/lib/animations';
 import { cn } from '@/lib/utils';
 import { useLangue, type Bilingue } from '@/lib/langue';
@@ -248,7 +247,6 @@ const CVPage: React.FC = () => {
     type: "profile",
   });
 
-  const [estModaleLinkedinOuverte, setEstModaleLinkedinOuverte] = useState(false);
   const [outilSelectionne, setOutilSelectionne] = useState<Outil | null>(null);
   const [estModaleOutilOuverte, setEstModaleOutilOuverte] = useState(false);
 
@@ -321,7 +319,7 @@ const CVPage: React.FC = () => {
         >
           {t("Curriculum vitæ", "Curriculum vitae")}
         </motion.p>
-        <h1 className="-mb-2 overflow-hidden pb-2 text-6xl font-semibold leading-[0.95] tracking-[-0.05em] md:text-8xl">
+        <h1 className="-mb-2 overflow-hidden pb-2 text-5xl font-semibold leading-[0.95] tracking-[-0.05em] md:text-6xl">
           <motion.span
             className="block"
             initial={{ y: '110%' }}
@@ -358,9 +356,11 @@ const CVPage: React.FC = () => {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, ease: EASE_OUT, delay: 0.4 }}
         >
-          <Button onClick={() => setEstModaleLinkedinOuverte(true)} size="lg" className="mt-8">
-            <Linkedin aria-hidden="true" />
-            {t("Me contacter sur LinkedIn", "Contact me on LinkedIn")}
+          <Button asChild size="lg" className="mt-8">
+            <a href="mailto:contact@kaysuto.fr">
+              <Mail aria-hidden="true" />
+              {t("Me contacter par e-mail", "Contact me by email")}
+            </a>
           </Button>
         </motion.div>
       </header>
@@ -485,7 +485,7 @@ const CVPage: React.FC = () => {
             <ul className="space-y-6">
               {FORMATIONS.map(({ annee, intitule }) => (
                 <motion.li key={annee} variants={bloc} className="flex items-baseline gap-5">
-                  <span className="flex shrink-0 items-center gap-2.5 font-mono text-2xl font-medium tabular-nums tracking-tight text-accent-texte">
+                  <span className="flex shrink-0 items-center gap-2.5 font-mono text-xl font-medium tabular-nums tracking-tight text-accent-texte">
                     <GraduationCap className="size-5 self-center" aria-hidden="true" />
                     {annee}
                   </span>
@@ -527,7 +527,7 @@ const CVPage: React.FC = () => {
             <ul className="flex flex-wrap gap-x-12 gap-y-6">
               {LANGUES.map(({ langue, niveau }) => (
                 <motion.li key={langue.fr} variants={bloc}>
-                  <p className="text-3xl font-semibold tracking-tight text-foreground">{l(langue)}</p>
+                  <p className="text-2xl font-semibold tracking-tight text-foreground">{l(langue)}</p>
                   <p className="mt-2 text-sm text-accent-texte">{l(niveau)}</p>
                 </motion.li>
               ))}
@@ -547,11 +547,6 @@ const CVPage: React.FC = () => {
           </Chapitre>
         </div>
       </div>
-
-      <LinkedInFooterModal
-        isOpen={estModaleLinkedinOuverte}
-        onClose={() => setEstModaleLinkedinOuverte(false)}
-      />
 
       <TechModal
         isOpen={estModaleOutilOuverte && !!outilSelectionne}
