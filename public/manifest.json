@@ -1,7 +1,7 @@
 {
   "name": "Portfolio Kimiya Kaysuto",
   "short_name": "Kimiya Portfolio",
-  "description": "Portfolio de Kimiya Kaysuto, informaticien polyvalent : réseau, développement, design pixel art, mini-jeux Minecraft et plus encore.",
+  "description": "Portfolio de Kimiya Kaysuto, informaticien polyvalent : serveurs, réseau, développement web et apps, automatisation.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#100E0C",
