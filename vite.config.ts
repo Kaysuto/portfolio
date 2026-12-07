@@ -12,7 +12,6 @@ export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
-  // Plugins Spark retirés pour permettre l'import direct des icônes Phosphor
   ],
   resolve: {
     alias: {

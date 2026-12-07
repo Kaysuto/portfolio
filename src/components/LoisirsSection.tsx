@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react"
 import { motion } from "framer-motion"
 import { Check, Copy, ArrowUpRight } from "lucide-react"
-import { toast } from "react-hot-toast"
+import { toast } from "sonner"
 import { TechModal } from "@/components/ui/TechModal"
 import { ExternalLinkModal } from "@/components/ui/ExternalLinkModal"
 import { SectionHeading, RailLabel } from "@/components/ui/SectionHeading"

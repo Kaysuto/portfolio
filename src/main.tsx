@@ -3,7 +3,6 @@ import { createRoot } from 'react-dom/client'
 import { ErrorBoundary } from "react-error-boundary";
 import AppRouter from './AppRouter.tsx'
 import { ErrorFallback } from './ErrorFallback.tsx'
-import { NotificationProvider } from './components/NotificationProvider'
 import './index.css'
 
 window.addEventListener('error', (evenement) => {
@@ -28,7 +27,6 @@ createRoot(document.getElementById('root')!).render(
       FallbackComponent={ErrorFallback}
       onReset={() => window.location.reload()}
     >
-      <NotificationProvider />
       <AppRouter />
     </ErrorBoundary>
   </StrictMode>
