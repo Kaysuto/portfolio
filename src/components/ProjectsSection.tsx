@@ -25,8 +25,8 @@ export function ProjectsSection() {
         <SectionHeading
           title={t(<>Mes <span className="text-accent-texte">Projets</span></>, <>My <span className="text-accent-texte">Projects</span></>)}
           lead={t(
-            "Une sélection de projets qui illustrent ma passion pour la création d'expériences numériques innovantes et performantes.",
-            "A selection of projects that show my passion for building fast, inventive digital experiences."
+            "Des sites, des apps, des bots et des outils open source, que je conçois, héberge et maintiens moi-même.",
+            "Websites, apps, bots and open source tools that I design, host and maintain myself."
           )}
         />
 
