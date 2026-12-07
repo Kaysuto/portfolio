@@ -1,7 +1,7 @@
 import { useState, useEffect, type ReactNode } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import { Send, Copy, Check, ArrowUpRight, Mail, RotateCcw } from "lucide-react"
-import { DiscordLogo, GithubLogo, LinkedinLogo } from "@phosphor-icons/react"
+import { DiscordLogo, GithubLogo } from "@phosphor-icons/react"
 import { toast } from "sonner"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button"
 import { Chargeur } from "@/components/ui/chargeur"
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
 import { DiscordModal } from "@/components/ui/DiscordModal"
-import { GitHubFooterModal, LinkedInFooterModal } from "@/components/ui/SocialModals"
+import { GitHubFooterModal } from "@/components/ui/SocialModals"
 import { SectionHeading } from "@/components/ui/SectionHeading"
 import { fadeInUp, staggerContainer, VIEWPORT } from "@/lib/animations"
 import { contactSchema, type ContactFormValues } from "@/lib/contact-schema"
@@ -74,7 +74,7 @@ function ContactForm() {
           <span className="grid size-14 place-items-center rounded-full bg-success/15 text-success">
             <Check className="size-7" aria-hidden="true" />
           </span>
-          <p className="text-xl font-semibold tracking-tight text-foreground">
+          <p className="text-lg font-semibold tracking-tight text-foreground">
             {t("Message bien reçu, merci !", "Message received, thank you!")}
           </p>
           <p className="max-w-xs text-sm text-muted-foreground">
@@ -116,7 +116,7 @@ function ContactForm() {
                     <FormItem>
                       <FormLabel className="text-sm font-medium text-foreground">Email</FormLabel>
                       <FormControl>
-                        <Input type="email" placeholder={t("votre@email.com", "you@email.com")} className="h-11" {...field} />
+                        <Input type="email" placeholder={t("ton@email.com", "you@email.com")} className="h-11" {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -131,7 +131,7 @@ function ContactForm() {
                   <FormItem>
                     <FormLabel className="text-sm font-medium text-foreground">Message</FormLabel>
                     <FormControl>
-                      <Textarea placeholder={t("Votre projet, votre question…", "Your project, your question…")} rows={5} {...field} />
+                      <Textarea placeholder={t("Ton projet, ta question…", "Your project, your question…")} rows={5} {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -200,7 +200,7 @@ function Canal({
 
 export function ContactSection() {
   const [discordEnLigne, setDiscordEnLigne] = useState<number | null>(null)
-  const [modale, setModale] = useState<"discord" | "linkedin" | "github" | null>(null)
+  const [modale, setModale] = useState<"discord" | "github" | null>(null)
   const [copie, setCopie] = useState(false)
   const { t } = useLangue()
 
@@ -253,7 +253,7 @@ export function ContactSection() {
                 <Mail className="size-5" aria-hidden="true" />
               </span>
               <p className="mt-6 text-sm text-muted-foreground">{t("Par e-mail", "By email")}</p>
-              <p className="mt-1 break-all text-2xl font-semibold tracking-tight text-foreground md:text-3xl">{EMAIL}</p>
+              <p className="mt-1 break-all text-xl font-semibold tracking-tight text-foreground md:text-2xl">{EMAIL}</p>
               <div className="mt-6 flex flex-wrap gap-2">
                 <Button variant="outline" onClick={gererCopieEmail} aria-live="polite">
                   <AnimatePresence mode="wait" initial={false}>
@@ -279,13 +279,6 @@ export function ContactSection() {
               </div>
             </motion.div>
 
-            <Canal
-              icone={<LinkedinLogo size={20} />}
-              titre="LinkedIn"
-              detail={t("Pour le côté pro", "For the professional side")}
-              couleur="group-hover:bg-[#0A66C2]/15 group-hover:text-[#0A66C2]"
-              onClick={() => setModale("linkedin")}
-            />
             <Canal
               icone={<DiscordLogo size={20} />}
               titre="Discord"
@@ -327,7 +320,6 @@ export function ContactSection() {
       </motion.div>
 
       <DiscordModal isOpen={modale === "discord"} onClose={() => setModale(null)} />
-      <LinkedInFooterModal isOpen={modale === "linkedin"} onClose={() => setModale(null)} />
       <GitHubFooterModal isOpen={modale === "github"} onClose={() => setModale(null)} />
     </section>
   )
