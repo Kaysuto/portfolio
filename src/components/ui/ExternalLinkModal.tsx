@@ -21,7 +21,7 @@ interface ExternalLinkModalProps {
 /**
  * Interstitiel de confirmation avant d'ouvrir un lien externe.
  *
- * Toutes les modales de sortie du site (GitHub, LinkedIn, Discord, Ko-fi,
+ * Toutes les modales de sortie du site (GitHub, Discord, Ko-fi,
  * démos de projets, sites des technologies) partagent cette présentation :
  * en-tête illustré, URL en clair, puis « Annuler / Ouvrir ».
  */

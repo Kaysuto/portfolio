@@ -2,7 +2,6 @@ import { useState } from "react"
 import { motion } from "framer-motion"
 import {
   GithubLogo as Github,
-  LinkedinLogo as Linkedin,
   TwitchLogo as Twitch,
   YoutubeLogo as Youtube,
 } from "@phosphor-icons/react"
@@ -11,7 +10,6 @@ import { Button } from "@/components/ui/button"
 import { preloadRoute } from "@/routes/lazyRoutes"
 import {
   GitHubFooterModal,
-  LinkedInFooterModal,
   TwitchFooterModal,
   YouTubeFooterModal,
 } from "./ui/SocialModals"
@@ -25,7 +23,6 @@ import { AvisPortfolio } from "./AvisPortfolio"
  */
 const RESEAUX = [
   { id: "github", label: "GitHub", icon: Github, couleur: "hover:text-foreground hover:border-foreground/40" },
-  { id: "linkedin", label: "LinkedIn", icon: Linkedin, couleur: "hover:text-[#0A66C2] hover:border-[#0A66C2]/40" },
   { id: "youtube", label: "YouTube", icon: Youtube, couleur: "hover:text-[#FF0000] hover:border-[#FF0000]/40" },
   { id: "twitch", label: "Twitch", icon: Twitch, couleur: "hover:text-[#9146FF] hover:border-[#9146FF]/40" },
 ] as const
@@ -157,7 +154,6 @@ export function Footer() {
       </div>
 
       <GitHubFooterModal isOpen={reseauOuvert === "github"} onClose={fermerModale} />
-      <LinkedInFooterModal isOpen={reseauOuvert === "linkedin"} onClose={fermerModale} />
       <YouTubeFooterModal isOpen={reseauOuvert === "youtube"} onClose={fermerModale} />
       <TwitchFooterModal isOpen={reseauOuvert === "twitch"} onClose={fermerModale} />
     </motion.footer>
