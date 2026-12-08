@@ -29,7 +29,7 @@ export function DiscordModal({ isOpen, onClose }: DiscordModalProps) {
       onClose={onClose}
       icon={<DiscordIcon className="size-6 text-accent-texte" />}
       title="Discord"
-      subtitle={t("Rejoins ma communauté", "Join my community")}
+      subtitle={t("Rejoindre mon serveur", "Join my server")}
       url={URL_DISCORD}
     />
   );
