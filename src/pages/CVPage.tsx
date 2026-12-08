@@ -10,39 +10,25 @@ import {
 import { Link } from 'react-router-dom';
 import {
   ArrowLeft,
-  Briefcase,
   GraduationCap,
   Wrench,
-  MapPin,
-  Car,
   ExternalLink,
   CheckCircle2,
   Globe,
   Layout as LayoutIcon,
   Cloud,
   Server,
-  Terminal,
   Code,
   ShieldCheck,
-  KeyRound,
-  Palette,
-  Cherry,
   Cpu,
-  PenTool,
-  Gamepad2,
-  Radio,
-  Headset,
-  Dumbbell,
   Mail
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { TechModal } from '@/components/ui/TechModal';
 import { useSeo } from '@/hooks/useSeo';
 import { EASE_OUT } from '@/lib/animations';
 import { cn } from '@/lib/utils';
 import { useLangue, type Bilingue } from '@/lib/langue';
 
-type Outil = { name: string; slug: string; url: string; iconUrl?: string };
 
 const EXPERIENCES: { company: Bilingue; role: Bilingue; period: Bilingue; missions: Bilingue[] }[] = [
   {
@@ -113,43 +99,19 @@ const EXPERIENCES: { company: Bilingue; role: Bilingue; period: Bilingue; missio
 
 const COMPETENCES: { category: Bilingue; items: Bilingue[]; icon: React.ElementType }[] = [
   { category: { fr: "Systèmes", en: "Systems" }, items: [{ fr: "Windows (Active Directory)", en: "Windows (Active Directory)" }, { fr: "Linux (Debian/Ubuntu/Arch)", en: "Linux (Debian/Ubuntu/Arch)" }], icon: Globe },
-  { category: { fr: "Réseaux & Sécurité", en: "Networking & Security" }, items: [{ fr: "TCP/IP", en: "TCP/IP" }, { fr: "SSH", en: "SSH" }, { fr: "VPN", en: "VPN" }, { fr: "Architecture Zero Trust", en: "Zero Trust architecture" }], icon: ShieldCheck },
-  { category: { fr: "Cloud & Virtualisation", en: "Cloud & Virtualization" }, items: [{ fr: "Proxmox", en: "Proxmox" }, { fr: "Hyper-V", en: "Hyper-V" }, { fr: "VMware", en: "VMware" }, { fr: "Docker", en: "Docker" }, { fr: "Notions AWS, Azure, GCP", en: "AWS, Azure, GCP basics" }], icon: Cloud },
+  { category: { fr: "Réseaux & Sécurité", en: "Networking & Security" }, items: [{ fr: "TCP/IP", en: "TCP/IP" }, { fr: "SSH", en: "SSH" }, { fr: "VPN", en: "VPN" }, { fr: "Architecture Zero Trust", en: "Zero Trust architecture" }, { fr: "Fail2Ban", en: "Fail2Ban" }, { fr: "Cloudflare", en: "Cloudflare" }], icon: ShieldCheck },
+  { category: { fr: "Virtualisation & DevOps", en: "Virtualization & DevOps" }, items: [{ fr: "Proxmox", en: "Proxmox" }, { fr: "VMware", en: "VMware" }, { fr: "Hyper-V", en: "Hyper-V" }, { fr: "Docker", en: "Docker" }, { fr: "GitHub Actions (CI/CD)", en: "GitHub Actions (CI/CD)" }, { fr: "Nginx & Apache", en: "Nginx & Apache" }], icon: Cloud },
   { category: { fr: "Datacenter", en: "Data center" }, items: [{ fr: "Installation rack", en: "Rack installation" }, { fr: "Câblage", en: "Cabling" }, { fr: "Maintenance", en: "Maintenance" }, { fr: "Stocks & ticketing", en: "Inventory & ticketing" }], icon: Server },
-  { category: { fr: "Vibecoding", en: "Vibecoding" }, items: [{ fr: "Scripting (Bash/Python)", en: "Scripting (Bash/Python)" }, { fr: "Git", en: "Git" }, { fr: "Automatisation & debug", en: "Automation & debugging" }], icon: Terminal },
-  { category: { fr: "Développement", en: "Development" }, items: [{ fr: "React", en: "React" }, { fr: "TypeScript", en: "TypeScript" }, { fr: "Next.js", en: "Next.js" }, { fr: "Node.js", en: "Node.js" }, { fr: "Python", en: "Python" }, { fr: "SQL (MySQL)", en: "SQL (MySQL)" }, { fr: "Redis", en: "Redis" }], icon: Code },
+  { category: { fr: "Frontend", en: "Frontend" }, items: [{ fr: "React", en: "React" }, { fr: "TypeScript", en: "TypeScript" }, { fr: "Next.js", en: "Next.js" }, { fr: "Vue.js", en: "Vue.js" }, { fr: "Tailwind CSS", en: "Tailwind CSS" }, { fr: "Framer Motion", en: "Framer Motion" }, { fr: "Tauri", en: "Tauri" }], icon: Code },
+  { category: { fr: "Backend & Cloud", en: "Backend & Cloud" }, items: [{ fr: "Node.js", en: "Node.js" }, { fr: "Python", en: "Python" }, { fr: "Rust", en: "Rust" }, { fr: "PostgreSQL & MySQL", en: "PostgreSQL & MySQL" }, { fr: "Redis", en: "Redis" }, { fr: "Supabase", en: "Supabase" }, { fr: "Drizzle ORM", en: "Drizzle ORM" }, { fr: "Stripe", en: "Stripe" }, { fr: "Vercel & Cloudflare Workers", en: "Vercel & Cloudflare Workers" }], icon: Cpu },
   { category: { fr: "Web Marketing", en: "Web Marketing" }, items: [{ fr: "SEO/SEA", en: "SEO/SEA" }, { fr: "Analytics", en: "Analytics" }, { fr: "Réseaux sociaux", en: "Social media" }], icon: LayoutIcon },
   { category: { fr: "Outils", en: "Tools" }, items: [{ fr: "Suite Adobe", en: "Adobe Suite" }, { fr: "Gestion de projet", en: "Project management" }, { fr: "Montage vidéo", en: "Video editing" }], icon: Wrench }
-];
-
-const OUTILS: Outil[] = [
-  { name: "React", slug: "react", url: "https://react.dev" },
-  { name: "TypeScript", slug: "typescript", url: "https://www.typescriptlang.org" },
-  { name: "Next.js", slug: "nextdotjs", url: "https://nextjs.org" },
-  { name: "Node.js", slug: "nodedotjs", url: "https://nodejs.org" },
-  { name: "Tailwind CSS", slug: "tailwindcss", url: "https://tailwindcss.com" },
-  { name: "Docker", slug: "docker", url: "https://www.docker.com" },
-  { name: "Nginx", slug: "nginx", url: "https://nginx.org" },
-  { name: "Visual Studio Code", slug: "visualstudiocode", url: "https://code.visualstudio.com", iconUrl: "https://i.imgur.com/bMFlLET.png" },
 ];
 
 const FORMATIONS: { annee: string; intitule: Bilingue }[] = [
   { annee: "2022", intitule: { fr: "Titre professionnel (BAC+2) d'Assistant Web Marketing", en: "Professional certificate (2-year degree level) in web marketing" } },
   { annee: "2020", intitule: { fr: "BEP & BAC PRO Électrotechnique (MELEC)", en: "Vocational baccalaureate in electrical engineering (MELEC)" } },
 ];
-
-const INTERETS: { name: Bilingue; icon: React.ElementType }[] = [
-  { name: { fr: "Cryptographie", en: "Cryptography" }, icon: KeyRound },
-  { name: { fr: "Design", en: "Design" }, icon: Palette },
-  { name: { fr: "Culture Japonaise", en: "Japanese culture" }, icon: Cherry },
-  { name: { fr: "Cloud/Technologie", en: "Cloud/Technology" }, icon: Cpu },
-  { name: { fr: "Création de contenu", en: "Content creation" }, icon: PenTool },
-  { name: { fr: "Jeux Vidéos", en: "Video games" }, icon: Gamepad2 },
-  { name: { fr: "Streaming", en: "Streaming" }, icon: Radio },
-  { name: { fr: "Réalité Virtuelle", en: "Virtual reality" }, icon: Headset },
-  { name: { fr: "Sport", en: "Sports" }, icon: Dumbbell }
-];
-
 
 const LANGUES: { langue: Bilingue; niveau: Bilingue }[] = [
   { langue: { fr: 'Français', en: 'French' }, niveau: { fr: 'Maternel', en: 'Native' } },
@@ -175,11 +137,9 @@ const CERTIFICATIONS = [
 const CHAPITRES: { label: Bilingue }[] = [
   { label: { fr: "Parcours professionnel", en: "Work experience" } },
   { label: { fr: "Compétences", en: "Skills" } },
-  { label: { fr: "Outils & Techs", en: "Tools & Tech" } },
   { label: { fr: "Formations", en: "Education" } },
   { label: { fr: "Certifications", en: "Certifications" } },
   { label: { fr: "Langues", en: "Languages" } },
-  { label: { fr: "Centres d'intérêt", en: "Interests" } },
 ];
 
 const CLASSE_PASTILLE =
@@ -246,14 +206,6 @@ const CVPage: React.FC = () => {
     path: "/cv",
     type: "profile",
   });
-
-  const [outilSelectionne, setOutilSelectionne] = useState<Outil | null>(null);
-  const [estModaleOutilOuverte, setEstModaleOutilOuverte] = useState(false);
-
-  const ouvrirOutil = (outil: Outil) => {
-    setOutilSelectionne(outil);
-    setEstModaleOutilOuverte(true);
-  };
 
   const reduit = useReducedMotion() ?? false;
   const parcoursRef = useRef<HTMLDivElement>(null);
@@ -332,25 +284,6 @@ const CVPage: React.FC = () => {
             )}
           </motion.span>
         </h1>
-        <motion.ul
-          className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground"
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, ease: EASE_OUT, delay: 0.3 }}
-        >
-          <li className="flex items-center gap-2">
-            <Briefcase className="size-4 text-accent-texte" aria-hidden="true" />
-            <span>{t("Informaticien polyvalent", "IT generalist")}</span>
-          </li>
-          <li className="flex items-center gap-2">
-            <MapPin className="size-4 text-accent-texte" aria-hidden="true" />
-            <span>France</span>
-          </li>
-          <li className="flex items-center gap-2">
-            <Car className="size-4 text-accent-texte" aria-hidden="true" />
-            <span>{t("Permis B & Véhiculé", "Driving licence & own car")}</span>
-          </li>
-        </motion.ul>
         <motion.div
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
@@ -450,38 +383,8 @@ const CVPage: React.FC = () => {
             </ul>
           </Chapitre>
 
-          {/* ── Outils ─────────────────────────────────────────────────── */}
-          <Chapitre index={2} actif={etapeAtteinte(2)}>
-            <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4">
-              {OUTILS.map((outil) => (
-                <motion.li key={outil.name} variants={bloc}>
-                  <motion.button
-                    type="button"
-                    whileHover={{ y: -2 }}
-                    whileTap={{ scale: 0.96 }}
-                    onClick={() => ouvrirOutil(outil)}
-                    className={cn(
-                      "group flex h-10 w-full cursor-pointer items-center gap-2.5 px-3 transition-colors hover:border-accent/40 hover:bg-muted",
-                      CLASSE_PASTILLE
-                    )}
-                  >
-                    <img
-                      src={outil.iconUrl || `https://cdn.simpleicons.org/${outil.slug}`}
-                      alt=""
-                      aria-hidden="true"
-                      className="size-4 object-contain grayscale transition-[filter] group-hover:grayscale-0"
-                    />
-                    <span className="truncate text-sm text-muted-foreground transition-colors group-hover:text-foreground">
-                      {outil.name}
-                    </span>
-                  </motion.button>
-                </motion.li>
-              ))}
-            </ul>
-          </Chapitre>
-
           {/* ── Formations ─────────────────────────────────────────────── */}
-          <Chapitre index={3} actif={etapeAtteinte(3)}>
+          <Chapitre index={2} actif={etapeAtteinte(2)}>
             <ul className="space-y-6">
               {FORMATIONS.map(({ annee, intitule }) => (
                 <motion.li key={annee} variants={bloc} className="flex items-baseline gap-5">
@@ -496,7 +399,7 @@ const CVPage: React.FC = () => {
           </Chapitre>
 
           {/* ── Certifications ─────────────────────────────────────────── */}
-          <Chapitre index={4} actif={etapeAtteinte(4)}>
+          <Chapitre index={3} actif={etapeAtteinte(3)}>
             <ul className="grid gap-4 sm:grid-cols-2">
               {CERTIFICATIONS.map(({ titre, emetteur, url, icon: Icone }) => (
                 <motion.li key={titre} variants={bloc}>
@@ -523,7 +426,7 @@ const CVPage: React.FC = () => {
           </Chapitre>
 
           {/* ── Langues ────────────────────────────────────────────────── */}
-          <Chapitre index={5} actif={etapeAtteinte(5)}>
+          <Chapitre index={4} actif={etapeAtteinte(4)}>
             <ul className="flex flex-wrap gap-x-12 gap-y-6">
               {LANGUES.map(({ langue, niveau }) => (
                 <motion.li key={langue.fr} variants={bloc}>
@@ -533,32 +436,9 @@ const CVPage: React.FC = () => {
               ))}
             </ul>
           </Chapitre>
-
-          {/* ── Centres d'intérêt ──────────────────────────────────────── */}
-          <Chapitre index={6} actif={etapeAtteinte(6)}>
-            <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-              {INTERETS.map(({ name, icon: Icone }) => (
-                <motion.li key={name.fr} variants={bloc} className={cn("flex h-10 items-center gap-2.5 px-3", CLASSE_PASTILLE)}>
-                  <Icone className="size-4 shrink-0 text-accent-texte" aria-hidden="true" />
-                  <span className="truncate text-sm tracking-tight text-foreground/90">{l(name)}</span>
-                </motion.li>
-              ))}
-            </ul>
-          </Chapitre>
         </div>
       </div>
 
-      <TechModal
-        isOpen={estModaleOutilOuverte && !!outilSelectionne}
-        onClose={() => {
-          setEstModaleOutilOuverte(false);
-          setTimeout(() => setOutilSelectionne(null), 500);
-        }}
-        techName={outilSelectionne?.name ?? ''}
-        techUrl={outilSelectionne?.url ?? ''}
-        techIcon={outilSelectionne?.slug ?? ''}
-        iconUrl={outilSelectionne?.iconUrl}
-      />
     </div>
   );
 };
