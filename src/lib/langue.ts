@@ -9,8 +9,9 @@ import { flushSync } from "react-dom"
  * code hors React (schéma du formulaire, titre de l'onglet) passe par
  * `langueCourante()`.
  *
- * Première visite : la langue du navigateur décide (français si elle commence
- * par « fr », anglais sinon). Ensuite, le choix du visiteur est mémorisé.
+ * Première visite : les langues préférées du navigateur décident, dans leur
+ * ordre — la première qui est le français ou l'anglais l'emporte, l'anglais
+ * sinon. Un choix fait dans le pied de page est ensuite mémorisé.
  */
 export type Langue = "fr" | "en"
 
@@ -29,7 +30,12 @@ function langueInitiale(): Langue {
   // Les robots d'indexation (Googlebot annonce de l'anglais) voient la version
   // française, celle que le site sert à son public et décrit dans ses métadonnées.
   if (/bot|crawl|spider|slurp|lighthouse/i.test(navigator.userAgent)) return "fr"
-  return navigator.language?.toLowerCase().startsWith("fr") ? "fr" : "en"
+  const preferees = navigator.languages?.length ? navigator.languages : [navigator.language]
+  for (const preferee of preferees) {
+    const code = preferee?.slice(0, 2).toLowerCase()
+    if (code === "fr" || code === "en") return code
+  }
+  return "en"
 }
 
 let courante: Langue = typeof window === "undefined" ? "fr" : langueInitiale()

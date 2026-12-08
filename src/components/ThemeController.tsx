@@ -68,7 +68,7 @@ export function ThemeController({ variante = "icone" }: ThemeControllerProps) {
     <button
       onClick={basculer}
       aria-label={libelleAccessible}
-      className="relative size-11 flex items-center justify-center rounded-lg text-muted-foreground hover:text-foreground hover:bg-foreground/8 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+      className="relative size-9 flex items-center justify-center rounded-lg text-muted-foreground hover:text-foreground hover:bg-foreground/8 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
     >
       {iconeAnimee("size-[18px]")}
     </button>

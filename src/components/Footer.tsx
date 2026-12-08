@@ -16,6 +16,7 @@ import {
 import { fadeIn, VIEWPORT } from "@/lib/animations"
 import { useLangue, type Bilingue } from "@/lib/langue"
 import { AvisPortfolio } from "./AvisPortfolio"
+import { LangueController } from "./LangueController"
 
 /**
  * Aucun réseau n'ouvre son lien directement : chacun passe par l'interstitiel
@@ -149,8 +150,12 @@ export function Footer() {
         </div>
       </div>
 
-      <div className="max-w-6xl mx-auto py-5 border-t border-border/60 text-xs text-muted-foreground">
-        <span className="font-mono tabular-nums">© 2015–{anneeCourante}</span> Kimiya · {t("Tous droits réservés", "All rights reserved")}
+      {/* Dernière ligne : les droits à gauche, la langue à droite (détectée d'office, corrigeable ici). */}
+      <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-4 py-5 border-t border-border/60 text-xs text-muted-foreground">
+        <p>
+          <span className="font-mono tabular-nums">© 2015–{anneeCourante}</span> Kimiya · {t("Tous droits réservés", "All rights reserved")}
+        </p>
+        <LangueController />
       </div>
 
       <GitHubFooterModal isOpen={reseauOuvert === "github"} onClose={fermerModale} />
