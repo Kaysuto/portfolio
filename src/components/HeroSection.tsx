@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react"
-import { motion, useInView, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform, type MotionValue, type Variants } from "framer-motion"
+import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent, type ReactNode } from "react"
+import { AnimatePresence, motion, useInView, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform, type MotionValue, type Variants } from "framer-motion"
 import { ArrowRight, ArrowUpRight, FileText, MapPin } from "lucide-react"
 import { useNavigate } from "react-router-dom"
 import { Button } from "@/components/ui/button"
@@ -122,46 +122,51 @@ function NombreRouleaux({
   )
 }
 
-/** À monter avec `key={langue}` : changer de langue relance la frappe depuis le début. */
-function TexteTape() {
+/**
+ * Ce que je fais, un mot à la fois : le mot sort par le haut en se floutant, le
+ * suivant monte du bas, et la pastille prend la largeur du nouveau mot.
+ * À monter avec `key={langue}` : changer de langue repart du premier.
+ */
+function MotTournant() {
   const { l } = useLangue()
-  const [indexTexteCourant, setIndexTexteCourant] = useState(0)
-  const [texteAffiche, setTexteAffiche] = useState("")
-  const [estEnSuppression, setEstEnSuppression] = useState(false)
-  const texteCourant = l(TEXTES_ANIMES[indexTexteCourant])
-  // Élision : « J'intègre », pas « Je intègre ». Le sujet change quand le texte est vide, donc sans saut visible.
-  const sujet = l({ fr: /^[aeiouéèêàâîôû]/i.test(texteCourant) ? "J'" : "Je ", en: "I " })
+  const [index, setIndex] = useState(0)
+  const [largeur, setLargeur] = useState<number | undefined>(undefined)
+  const mesure = useRef<HTMLSpanElement>(null)
+  const action = l(TEXTES_ANIMES[index])
+  // Le sujet tourne avec le mot, dans la pastille. Élision : « J'intègre », pas « Je intègre ».
+  const texte = l({ fr: /^[aeiouéèêàâîôû]/i.test(action) ? `J'${action}` : `Je ${action}`, en: `I ${action}` })
 
   useEffect(() => {
-    const vitesseFrappe = estEnSuppression ? 30 : 60
+    const minuteur = setInterval(() => setIndex((precedent) => (precedent + 1) % TEXTES_ANIMES.length), 2600)
+    return () => clearInterval(minuteur)
+  }, [])
 
-    const minuteur = setTimeout(() => {
-      if (!estEnSuppression && texteAffiche === texteCourant) {
-        setTimeout(() => setEstEnSuppression(true), 2000)
-      } else if (estEnSuppression && texteAffiche === "") {
-        setEstEnSuppression(false)
-        setIndexTexteCourant((precedent) => (precedent + 1) % TEXTES_ANIMES.length)
-      } else {
-        setTexteAffiche((precedent) =>
-          estEnSuppression ? precedent.slice(0, -1) : texteCourant.slice(0, precedent.length + 1)
-        )
-      }
-    }, vitesseFrappe)
-
-    return () => clearTimeout(minuteur)
-  }, [texteAffiche, texteCourant, estEnSuppression])
+  // La largeur se lit sur un double invisible du mot, avant que la pastille ne s'y ajuste.
+  useLayoutEffect(() => setLargeur(mesure.current?.offsetWidth), [texte])
 
   return (
     <>
-      {sujet}
-      <span className="font-medium inline-block text-foreground">
-        {texteAffiche}
-        <motion.span
-          animate={{ opacity: [1, 0, 1] }}
-          transition={{ duration: 0.8, repeat: Infinity }}
-          className="inline-block w-[3px] h-4 md:h-6 ml-0.5 align-middle rounded-full bg-accent-texte"
-        />
-      </span>
+      <motion.span
+        animate={{ width: largeur }}
+        transition={{ duration: 0.5, ease: EASE_OUT }}
+        className="relative inline-flex h-[1.75em] items-center overflow-hidden rounded-xl border border-accent/30 bg-accent/15 align-middle font-medium text-foreground"
+      >
+        <span ref={mesure} aria-hidden="true" className="invisible absolute whitespace-nowrap px-3">
+          {texte}
+        </span>
+        <AnimatePresence mode="popLayout" initial={false}>
+          <motion.span
+            key={texte}
+            initial={{ y: "110%", opacity: 0, filter: "blur(6px)" }}
+            animate={{ y: "0%", opacity: 1, filter: "blur(0px)" }}
+            exit={{ y: "-110%", opacity: 0, filter: "blur(6px)" }}
+            transition={{ duration: 0.45, ease: EASE_OUT }}
+            className="whitespace-nowrap px-3"
+          >
+            {texte}
+          </motion.span>
+        </AnimatePresence>
+      </motion.span>
     </>
   )
 }
@@ -361,7 +366,13 @@ function SceneLanterne({
         "Kimiya, my character, sitting on the edge of a cliff next to a lantern"
       )} className="absolute inset-0 overflow-hidden">
       {/* Cadre au format de l'image, agrandi pour couvrir tout le conteneur : les repères en % restent justes. */}
-      <div className={cn("absolute top-1/2 min-h-full min-w-full -translate-y-1/2", format)}>
+      {/* À l'arrivée, la scène se dévoile en cercle depuis la flamme de la lanterne. */}
+      <motion.div
+        initial={mouvementReduit ? false : { clipPath: `circle(0% at ${lanterne.x}% ${lanterne.y}%)` }}
+        animate={{ clipPath: `circle(150% at ${lanterne.x}% ${lanterne.y}%)` }}
+        transition={{ duration: 1.8, ease: [0.65, 0, 0.35, 1], delay: 0.15 }}
+        className={cn("absolute top-1/2 min-h-full min-w-full -translate-y-1/2", format)}
+      >
         <motion.div className="absolute inset-0" style={{ y: cielDefile }}>
           <motion.div className="absolute inset-0 scale-[1.04]" style={{ x: cielX, y: cielY }}>
             <Plan src={`${dossier}ciel`} />
@@ -401,7 +412,7 @@ function SceneLanterne({
             {children}
           </motion.div>
         </motion.div>
-      </div>
+      </motion.div>
     </div>
   )
 }
@@ -455,11 +466,11 @@ export function HeroSection() {
         {/* Présentation, posée directement sur la scène, sans carte, à gauche ; la barre suit juste en dessous. */}
         <motion.div variants={tuile} className="max-w-xl">
           <p className="font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">{t("Informaticien polyvalent", "IT generalist")}</p>
-          <h1 className="mt-3 text-5xl font-semibold leading-[0.9] tracking-[-0.05em] md:text-6xl lg:text-7xl">
+          <h1 className="mt-3 text-6xl font-semibold leading-[0.9] tracking-[-0.05em] md:text-7xl lg:text-8xl">
             <LettresMontantes texte="Kimiya" delai={0.2} className="text-accent-texte" />
           </h1>
           <p className="mt-5 text-base tracking-tight text-muted-foreground md:text-xl">
-            <TexteTape key={langue} />
+            <MotTournant key={langue} />
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             {/* `px-4` : la flèche, enveloppée, n'est plus l'enfant direct que `has-[>svg]` attend. */}
@@ -492,7 +503,7 @@ export function HeroSection() {
               <div key={libelle.fr} className="flex flex-col">
                 <dt className="order-2 mt-1.5 text-xs text-muted-foreground">{l(libelle)}</dt>
                 <dd className="order-1">
-                  <NombreRouleaux valeur={valeur} delai={0.6 + index * 0.15} deuxChiffres={false} className="text-3xl" />
+                  <NombreRouleaux valeur={valeur} delai={0.6 + index * 0.15} deuxChiffres={false} className="text-4xl" />
                 </dd>
               </div>
             ))}
@@ -500,11 +511,11 @@ export function HeroSection() {
 
           <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3 text-sm text-muted-foreground">
             <Horloge />
-            {/* Projet phare : la porte d'entrée vers la section Projets */}
+            {/* Projet phare : mène droit à son étude de cas */}
             {PROJET_PHARE && (
               <button
                 type="button"
-                onClick={() => defilerVers("projets")}
+                onClick={() => navigate(`/projets/${PROJET_PHARE.slug}`)}
                 className="group flex items-center gap-2 rounded-full border border-border/60 bg-card/50 py-1 pl-1 pr-3 backdrop-blur-md transition-colors hover:border-accent/50 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 {PROJET_PHARE.image_url && (
