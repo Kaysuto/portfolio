@@ -2,7 +2,6 @@ import { useState, useEffect, useCallback } from "react"
 import { motion, useScroll, useSpring } from "framer-motion"
 import { User, Layers, FolderOpen, Gamepad2, Mail, FileText, BookOpen } from "lucide-react"
 import { ThemeController } from "./ThemeController"
-import { LangueController } from "./LangueController"
 import { useLangue, type Bilingue } from "@/lib/langue"
 import { cn } from "@/lib/utils"
 import { useNavigate, useLocation } from "react-router-dom"
@@ -53,20 +52,21 @@ function LienNav({
       onFocus={() => onSurvol(lien)}
       aria-current={estActif ? "page" : undefined}
       className={cn(
-        "relative px-4 py-3 text-sm rounded-lg transition-colors duration-150",
+        "relative flex h-9 items-center gap-1.5 rounded-lg px-3 text-sm font-medium",
+        "transition-[color,scale] duration-150 ease-out active:scale-[0.97]",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
-        estActif
-          ? "text-foreground font-medium"
-          : "text-muted-foreground hover:text-foreground font-normal"
+        estActif ? "text-foreground" : "text-muted-foreground hover:text-foreground"
       )}
     >
       {estActif && (
         <motion.span
           layoutId="nav-pastille"
-          className="absolute inset-0 rounded-lg bg-foreground/8"
+          className="absolute inset-0 rounded-lg bg-muted ring-1 ring-foreground/5"
           transition={{ type: "spring", stiffness: 400, damping: 34 }}
         />
       )}
+      {/* Icônes à partir de lg : entre md et lg, la barre ne tiendrait plus sur une ligne. */}
+      <lien.icon className="relative z-10 hidden size-3.5 shrink-0 lg:block" aria-hidden="true" />
       <span className="relative z-10">{l(lien.label)}</span>
     </button>
   )
@@ -77,19 +77,11 @@ export function Navbar() {
   const navigate = useNavigate()
   const location = useLocation()
 
-  const [estCondensee, setEstCondensee] = useState(false)
   const [idActif, setIdActif] = useState<string | null>(null)
 
   // Progression de lecture de la barre mobile ; sur grand écran, c'est le fil en haut de page qui la donne.
   const { scrollYProgress } = useScroll()
   const progression = useSpring(scrollYProgress, { stiffness: 120, damping: 30, restDelta: 0.001 })
-
-  useEffect(() => {
-    const surDefilement = () => setEstCondensee(window.scrollY > 24)
-    window.addEventListener("scroll", surDefilement, { passive: true })
-    surDefilement()
-    return () => window.removeEventListener("scroll", surDefilement)
-  }, [])
 
   // Espion de défilement via IntersectionObserver
   useEffect(() => {
@@ -123,10 +115,17 @@ export function Navbar() {
   useEffect(() => {
     const cible = sessionStorage.getItem("scrollToSection")
     if (!cible || location.pathname !== "/") return
-    setTimeout(() => {
-      document.getElementById(cible)?.scrollIntoView({ behavior: "smooth" })
+    // L'accueil n'est monté qu'après la sortie animée de la page quittée, et ses
+    // sections arrivent à la demande : on attend que la cible existe (2 s au plus).
+    let essais = 0
+    const minuteur = setInterval(() => {
+      const element = document.getElementById(cible)
+      if (!element && ++essais < 20) return
+      clearInterval(minuteur)
       sessionStorage.removeItem("scrollToSection")
-    }, 150)
+      element?.scrollIntoView({ behavior: "smooth" })
+    }, 100)
+    return () => clearInterval(minuteur)
   }, [location.pathname])
 
   const gererClicLien = useCallback((lien: NavLink) => {
@@ -163,31 +162,17 @@ export function Navbar() {
           transition={{ duration: 0.45, ease: LUMA_EASE }}
           className="pointer-events-auto"
         >
-          {/*
-            Le flou est porté par `.surface-flottante` et reste constant : animer
-            `backdrop-filter` obligerait le navigateur à refiltrer toute la zone
-            sous la barre à chaque frame. Seules les couleurs sont animées.
-          */}
-          <nav
-            className={cn(
-              "relative flex items-center gap-1 h-16 pl-5 pr-3 rounded-2xl overflow-hidden",
-              "transition-[background-color,border-color,box-shadow] duration-300 ease-out",
-              /* Rien à désactiver hors état condensé : l'îlot n'a pas de fond
-                 par défaut. Émettre `bg-transparent`/`shadow-none` en face de
-                 `.surface-flottante` mettrait deux règles de même spécificité
-                 en concurrence pour rien. */
-              estCondensee && "surface-flottante"
-            )}
-          >
+          {/* Îlot compact toujours visible, sur le modèle de NoHello : il ne change plus d'aspect au défilement. */}
+          <nav className="surface-flottante relative flex items-center gap-1 rounded-2xl p-1.5">
             <button
               onClick={gererClicLogo}
-              className="font-display text-lg font-semibold text-foreground hover:text-accent-texte transition-colors shrink-0 tracking-tight px-1.5"
+              className="font-display h-9 shrink-0 rounded-lg px-3 text-base font-semibold tracking-tight text-foreground transition-colors hover:text-accent-texte focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
             >
               Kimiya
             </button>
 
             <span
-              className="w-px h-6 mx-2.5 bg-border shrink-0"
+              className="mx-1.5 h-4 w-px shrink-0 bg-border"
               aria-hidden="true"
             />
 
@@ -211,7 +196,7 @@ export function Navbar() {
             </ul>
 
             <span
-              className="w-px h-6 mx-2.5 bg-border shrink-0"
+              className="mx-1.5 h-4 w-px shrink-0 bg-border"
               aria-hidden="true"
             />
 
@@ -229,21 +214,18 @@ export function Navbar() {
             </ul>
 
             <span
-              className="w-px h-6 mx-2.5 bg-border shrink-0"
+              className="mx-1.5 h-4 w-px shrink-0 bg-border"
               aria-hidden="true"
             />
 
-            <div className="flex shrink-0 items-center">
-              <LangueController />
-              <ThemeController />
-            </div>
+            <ThemeController />
           </nav>
         </motion.header>
       </div>
 
       {/*
         ══ Mobile : barre d'onglets flottante ══
-        Sept colonnes de largeur égale et libellés toujours visibles : n'afficher
+        Six colonnes de largeur égale et libellés toujours visibles : n'afficher
         le libellé que sur l'onglet actif faisait sauter la largeur des voisins à
         chaque défilement.
 
@@ -267,7 +249,7 @@ export function Navbar() {
           aria-hidden="true"
         />
 
-        <ul className="grid grid-cols-7">
+        <ul className="grid grid-cols-6">
           {LIENS_MOBILE.map((lien) => {
             const Icone = lien.icon
             const estActif = idActif === lien.id
@@ -306,10 +288,7 @@ export function Navbar() {
             )
           })}
 
-          {/* Deux dernières colonnes : langue et thème, au gabarit des onglets */}
-          <li>
-            <LangueController variante="onglet" />
-          </li>
+          {/* Dernière colonne : le thème, au gabarit des onglets. La langue est dans le pied de page. */}
           <li>
             <ThemeController variante="onglet" />
           </li>
