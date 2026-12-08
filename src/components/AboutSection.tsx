@@ -1,5 +1,6 @@
-import { useState, type ReactNode } from "react"
-import { motion, type Variants } from "framer-motion"
+import { useRef, useState, type KeyboardEvent, type ReactNode } from "react"
+import { AnimatePresence, motion, useInView } from "framer-motion"
+import { CodeXml, Cpu, Megaphone, Server, type LucideIcon } from "lucide-react"
 import { GitHubModal } from "@/components/ui/GitHubModal"
 import { SectionHeading } from "@/components/ui/SectionHeading"
 import { ParagrapheRevele } from "@/components/immersion/Texte"
@@ -19,11 +20,12 @@ const PRESENTATION: Bilingue = {
  * D'où vient chaque compétence. Deux diplômes, un poste en datacenter, et le
  * développement fullstack, appris sur mes propres projets.
  */
-const PARCOURS: { quand: Bilingue; source: Bilingue; acquis: Bilingue }[] = [
+const PARCOURS: { quand: Bilingue; source: Bilingue; acquis: Bilingue; icone: LucideIcon }[] = [
   {
     quand: { fr: "2020", en: "2020" },
     source: { fr: "Bac pro électrotechnique (MELEC)", en: "Vocational diploma in electrical engineering (MELEC)" },
     acquis: { fr: "Les objets connectés", en: "Connected devices" },
+    icone: Cpu,
   },
   {
     quand: { fr: "2022", en: "2022" },
@@ -32,25 +34,134 @@ const PARCOURS: { quand: Bilingue; source: Bilingue; acquis: Bilingue }[] = [
       en: "Web marketing assistant certification, digital marketing internship at Naturopeps",
     },
     acquis: { fr: "Le référencement et l'animation de communauté", en: "SEO and community management" },
+    icone: Megaphone,
   },
   {
     quand: { fr: "2023 – 2026", en: "2023 – 2026" },
     source: { fr: "Technicien datacenter", en: "Data center technician" },
     acquis: { fr: "Les systèmes et les réseaux", en: "Systems and networks" },
+    icone: Server,
   },
   {
     quand: { fr: "En continu", en: "Ongoing" },
     source: { fr: "Mes propres projets", en: "My own projects" },
     acquis: { fr: "Le développement fullstack et l'automatisation", en: "Full-stack development and automation" },
+    icone: CodeXml,
   },
 ]
 
 const TUILE = "rounded-2xl border border-border bg-card"
 
-/** La ligne du parcours se trace de gauche à droite (de haut en bas sur mobile) avant que les étapes n'arrivent. */
-const trait: Variants = {
-  hidden: { scaleX: 0 },
-  visible: { scaleX: 1, transition: { duration: 1.1, ease: EASE_OUT } },
+/**
+ * Le parcours en onglets, façon stories : la barre de l'étape affichée se
+ * remplit, et l'étape suivante prend la place à la fin. Le défilement s'arrête
+ * au survol, au focus, hors de l'écran, et pour de bon dès qu'on choisit une
+ * étape. Sous « réduire les animations », la barre ne se remplit pas : rien ne
+ * défile tout seul.
+ */
+function Parcours() {
+  const { t, l } = useLangue()
+  const [etape, setEtape] = useState(0)
+  const [auto, setAuto] = useState(true)
+  const [survol, setSurvol] = useState(false)
+  const ref = useRef<HTMLDivElement>(null)
+  const visible = useInView(ref, { amount: 0.5 })
+  const onglets = useRef<(HTMLButtonElement | null)[]>([])
+  const enPause = survol || !visible
+
+  const choisir = (index: number, focus = false) => {
+    setAuto(false)
+    setEtape(index)
+    if (focus) onglets.current[index]?.focus()
+  }
+
+  // Flèches gauche et droite, Début et Fin : le clavier attendu d'une liste d'onglets.
+  const clavier = (evenement: KeyboardEvent) => {
+    const cible = { ArrowRight: etape + 1, ArrowLeft: etape - 1, Home: 0, End: PARCOURS.length - 1 }[evenement.key]
+    if (cible === undefined) return
+    evenement.preventDefault()
+    choisir((cible + PARCOURS.length) % PARCOURS.length, true)
+  }
+
+  const { quand, source, acquis, icone: Icone } = PARCOURS[etape]
+
+  return (
+    <div ref={ref} onPointerEnter={() => setSurvol(true)} onPointerLeave={() => setSurvol(false)} onFocus={() => setSurvol(true)} onBlur={() => setSurvol(false)}>
+      <div role="tablist" aria-label={t("Mon parcours", "My background")} onKeyDown={clavier} className="grid grid-cols-4 gap-2">
+        {PARCOURS.map((etapeParcours, index) => {
+          const active = index === etape
+          return (
+            <button
+              key={etapeParcours.source.fr}
+              ref={(bouton) => {
+                onglets.current[index] = bouton
+              }}
+              type="button"
+              role="tab"
+              id={`parcours-onglet-${index}`}
+              aria-selected={active}
+              aria-controls="parcours-panneau"
+              tabIndex={active ? 0 : -1}
+              onClick={() => choisir(index)}
+              className="group flex flex-col gap-2.5 rounded-sm pb-1 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <span className="block h-[3px] overflow-hidden rounded-full bg-border">
+                {/* Étapes vues : pleines. Étape affichée : se remplit en mode auto, pleine sinon. */}
+                <span
+                  key={active ? `actif-${etape}` : "repos"}
+                  onAnimationEnd={active ? () => setEtape((etape + 1) % PARCOURS.length) : undefined}
+                  style={{ animationPlayState: enPause ? "paused" : "running" }}
+                  className={cn(
+                    "block h-full origin-left rounded-full bg-accent",
+                    index < etape || (active && !auto) ? "scale-x-100" : "scale-x-0",
+                    active && auto && "motion-safe:animate-[remplit-onglet_4.5s_linear_forwards]"
+                  )}
+                />
+              </span>
+              <span
+                className={cn(
+                  "font-mono text-[11px] tabular-nums transition-colors sm:text-xs",
+                  active ? "text-accent-texte" : "text-muted-foreground group-hover:text-foreground"
+                )}
+              >
+                {l(etapeParcours.quand)}
+              </span>
+            </button>
+          )
+        })}
+      </div>
+
+      <div
+        id="parcours-panneau"
+        role="tabpanel"
+        aria-labelledby={`parcours-onglet-${etape}`}
+        className="mt-4 flex min-h-28 items-center gap-5 overflow-hidden rounded-2xl border border-border bg-card px-5 py-5 sm:px-6"
+      >
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={etape}
+            initial={{ opacity: 0, y: 8, filter: "blur(4px)" }}
+            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+            exit={{ opacity: 0, y: -8, filter: "blur(4px)" }}
+            transition={{ duration: 0.3, ease: EASE_OUT }}
+            className="flex flex-1 items-center gap-5"
+          >
+            <span aria-hidden="true" className="grid size-12 shrink-0 place-items-center rounded-xl bg-accent/15 text-accent-texte">
+              <Icone className="size-6" strokeWidth={1.75} />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="sr-only">{l(quand)} : </span>
+              <span className="block text-lg font-semibold tracking-tight text-foreground text-balance md:text-2xl">{l(acquis)}</span>
+              <span className="mt-1 block text-sm/relaxed text-muted-foreground text-pretty">{l(source)}</span>
+            </span>
+            <span aria-hidden="true" className="hidden font-mono text-4xl font-medium tabular-nums text-foreground/10 sm:block">
+              {String(etape + 1).padStart(2, "0")}
+            </span>
+          </motion.div>
+        </AnimatePresence>
+      </div>
+    </div>
+  )
 }
 
 function Intitule({ children }: { children: ReactNode }) {
@@ -124,38 +235,13 @@ export function AboutSection() {
 
         </div>
 
-        {/*
-          Le parcours, en frise sur toute la largeur : une ligne qui se trace,
-          un point par étape. Sur mobile, la frise devient verticale. La
-          dernière étape n'est pas finie : son point bat doucement.
-        */}
+        {/* Le parcours, en onglets qui défilent seuls, sur toute la largeur. */}
         <motion.div variants={fadeInUp} className="mt-16 md:mt-20">
           <Intitule>{t("Mon parcours", "My background")}</Intitule>
+          <div className="mt-6">
+            <Parcours />
+          </div>
         </motion.div>
-        <motion.ol
-          variants={staggerContainer}
-          className="relative mt-8 grid gap-8 before:absolute before:inset-y-1 before:left-[5px] before:w-px before:bg-border sm:grid-cols-2 sm:before:hidden lg:grid-cols-4 lg:gap-6"
-        >
-          <motion.span
-            aria-hidden="true"
-            variants={trait}
-            className="absolute inset-x-0 top-[5px] hidden h-px origin-left bg-border sm:block"
-          />
-          {PARCOURS.map(({ quand, source, acquis }, index) => {
-            const enCours = index === PARCOURS.length - 1
-            return (
-              <motion.li key={source.fr} variants={fadeInUp} className="relative pl-8 sm:pl-0 sm:pt-9">
-                <span aria-hidden="true" className="absolute left-0 top-1 grid size-[11px] place-items-center sm:top-0">
-                  {enCours && <span className="absolute inset-0 rounded-full bg-accent/60 motion-safe:animate-ping" />}
-                  <span className="relative size-[11px] rounded-full bg-accent ring-4 ring-background" />
-                </span>
-                <p className="font-mono text-xs tabular-nums text-accent-texte">{l(quand)}</p>
-                <p className="mt-2 text-base font-semibold tracking-tight text-foreground text-balance md:text-lg">{l(acquis)}</p>
-                <p className="mt-1.5 max-w-[32ch] text-sm/relaxed text-muted-foreground text-pretty">{l(source)}</p>
-              </motion.li>
-            )
-          })}
-        </motion.ol>
       </motion.div>
 
       <GitHubModal isOpen={modale === "github"} onClose={() => setModale(null)} />

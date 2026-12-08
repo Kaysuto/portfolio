@@ -321,6 +321,19 @@
   animation: rouleau-flou 2.2s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
+/* Barre de l'onglet affiché dans « Mon parcours » : elle se remplit, puis l'étape suivante prend la place. */
+/* Sur `scale` et non `transform` : c'est la propriété que posent `scale-x-0` et `scale-x-100` de Tailwind 4. */
+@keyframes remplit-onglet {
+  from { scale: 0 1; }
+  to { scale: 1 1; }
+}
+
+/* Lueur qui parcourt le filet reliant les couches de la stack, du front vers le serveur. */
+@keyframes flux-couches {
+  from { transform: translateX(-60%); }
+  to { transform: translateX(60%); }
+}
+
 @keyframes rouleau-flou {
   0% { filter: blur(0); }
   12% { filter: blur(3px); }
