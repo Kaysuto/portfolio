@@ -32,6 +32,43 @@
     <priority>0.7</priority>
   </url>
 
+  <!-- Études de cas -->
+  <url>
+    <loc>https://kaysuto.fr/projets/clover-launcher</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <url>
+    <loc>https://kaysuto.fr/projets/clover-games</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <url>
+    <loc>https://kaysuto.fr/projets/repo-weather</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <url>
+    <loc>https://kaysuto.fr/projets/jelly</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <url>
+    <loc>https://kaysuto.fr/projets/nohello</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <url>
+    <loc>https://kaysuto.fr/projets/mirum-orbis</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
   <!-- Page Bio -->
   <url>
     <loc>https://kaysuto.fr/bio</loc>

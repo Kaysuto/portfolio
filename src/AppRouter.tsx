@@ -2,7 +2,7 @@ import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-route
 import { AnimatePresence, motion } from 'framer-motion';
 import { Suspense } from 'react';
 import { PortfolioApp } from '@/PortfolioApp';
-import { BioPage, CVPage, MentionsLegales } from '@/routes/lazyRoutes';
+import { BioPage, CVPage, MentionsLegales, ProjetPage } from '@/routes/lazyRoutes';
 import { SqueletteRoute } from '@/routes/SqueletteRoute';
 import { Layout } from '@/components/Layout';
 import { ScrollToTop } from '@/components/ScrollToTop';
@@ -51,6 +51,7 @@ const RoutesAnimees: React.FC = () => {
             <Route path="/bio" element={<BioPage />} />
             <Route path="/cv" element={<CVPage />} />
             <Route path="/legal-notice" element={<MentionsLegales />} />
+            <Route path="/projets/:slug" element={<ProjetPage />} />
 
             {/* 404 : redirection vers l'accueil */}
             <Route path="*" element={<Navigate to="/" replace />} />
