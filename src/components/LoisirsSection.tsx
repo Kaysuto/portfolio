@@ -1,34 +1,24 @@
-import { useState, type ReactNode } from "react"
-import { motion } from "framer-motion"
-import { Check, Copy, ArrowUpRight } from "lucide-react"
+import { useRef, useState, type KeyboardEvent } from "react"
+import { AnimatePresence, motion } from "framer-motion"
+import { Check, Copy, ArrowUpRight, Gamepad2, Tv, Wallet, type LucideIcon } from "lucide-react"
 import { toast } from "sonner"
 import { TechModal } from "@/components/ui/TechModal"
 import { ExternalLinkModal } from "@/components/ui/ExternalLinkModal"
-import { SectionHeading, RailLabel } from "@/components/ui/SectionHeading"
-import { fadeInUp, staggerContainer, VIEWPORT } from "@/lib/animations"
+import { SectionHeading } from "@/components/ui/SectionHeading"
+import { EASE_OUT, fadeInUp, staggerContainer, VIEWPORT } from "@/lib/animations"
 import { ANIMES, JEUX, CRYPTO, type Anime, type Loisir, type Parrainage } from "@/data/loisirs"
 import { RangeeAffiches } from "@/components/ui/AfficheAnime"
+import { Fiche, type ElementFiche } from "@/components/ui/Fiche"
 import { useLangue, type Bilingue } from "@/lib/langue"
+import { cn } from "@/lib/utils"
 
 const icone = (loisir: Loisir) => loisir.iconUrl || `https://cdn.simpleicons.org/${loisir.slug}`
 
-/** Un bloc de la section : l'intertitre et l'argument à gauche, les éléments à droite. */
-function Bloc({ titre, texte, children }: { titre: string; texte: Bilingue; children: ReactNode }) {
-  const { l } = useLangue()
-  return (
-    <motion.div
-      variants={fadeInUp}
-      className="grid grid-cols-1 gap-8 border-t border-border/60 py-10 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-16"
-    >
-      {/* Sur grand écran, l'argument reste en vue pendant que ses cartes défilent. */}
-      <div className="lg:sticky lg:top-28 lg:self-start">
-        <RailLabel>{titre}</RailLabel>
-        <p className="mt-4 text-pretty text-base/relaxed text-muted-foreground md:text-lg/relaxed">{l(texte)}</p>
-      </div>
-      {children}
-    </motion.div>
-  )
-}
+const ONGLETS: { id: "animes" | "jeux" | "crypto"; nom: Bilingue; icone: LucideIcon }[] = [
+  { id: "animes", nom: { fr: "Animés", en: "Anime" }, icone: Tv },
+  { id: "jeux", nom: { fr: "Jeux vidéo", en: "Video games" }, icone: Gamepad2 },
+  { id: "crypto", nom: { fr: "Crypto", en: "Crypto" }, icone: Wallet },
+]
 
 /** Carte d'un jeu ou d'un service : cliquable seulement si elle a un site à ouvrir. */
 function CarteLoisir({ loisir, onClic }: { loisir: Loisir; onClic: (loisir: Loisir) => void }) {
@@ -40,8 +30,17 @@ function CarteLoisir({ loisir, onClic }: { loisir: Loisir; onClic: (loisir: Lois
         onClick={() => onClic(loisir)}
         className="group flex h-full w-full gap-4 rounded-xl border border-border bg-card p-4 text-left transition-[border-color,scale] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:border-accent/50 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
-        <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-muted ring-1 ring-foreground/5">
-          <img src={icone(loisir)} alt="" aria-hidden="true" loading="lazy" className={`size-6 rounded object-contain ${loisir.sombre ? "dark:brightness-0 dark:invert" : ""}`} />
+        <span className="grid size-11 shrink-0 place-items-center overflow-hidden rounded-lg bg-muted ring-1 ring-foreground/5">
+          <img
+            src={icone(loisir)}
+            alt=""
+            aria-hidden="true"
+            loading="lazy"
+            className={cn(
+              loisir.vignette ? "size-full object-cover" : "size-6 rounded object-contain",
+              loisir.sombre && "dark:brightness-0 dark:invert"
+            )}
+          />
         </span>
         <span className="min-w-0">
           <span className="flex items-baseline gap-2">
@@ -52,7 +51,7 @@ function CarteLoisir({ loisir, onClic }: { loisir: Loisir; onClic: (loisir: Lois
             />
           </span>
           <span className="mt-0.5 block font-mono text-xs text-accent-texte">{l(loisir.detail)}</span>
-          <span className="mt-2 block text-sm/relaxed text-muted-foreground text-pretty">{l(loisir.pourquoi)}</span>
+          <span className="mt-2 block text-sm/relaxed text-muted-foreground text-pretty">{l(loisir.description)}</span>
         </span>
       </button>
     </li>
@@ -119,11 +118,63 @@ export function LoisirsSection() {
   // Le contenu reste en place pendant la sortie de la modale : seul `ouvert` repasse à faux.
   const [loisir, setLoisir] = useState<Loisir | null>(null)
   const [parrainage, setParrainage] = useState<Parrainage | null>(null)
-  const [ouvert, setOuvert] = useState<"loisir" | "parrainage" | "anilist" | "anime" | null>(null)
+  const [ouvert, setOuvert] = useState<"loisir" | "parrainage" | "anilist" | "fiche" | null>(null)
   const ouvrirLoisir = (choix: Loisir) => { setLoisir(choix); setOuvert("loisir") }
-  const [anime, setAnime] = useState<Anime | null>(null)
-  const ouvrirAnime = (choix: Anime) => { setAnime(choix); setOuvert("anime") }
+  const [fiche, setFiche] = useState<{ groupe: "animes" | "jeux" | "kurumi"; index: number }>({ groupe: "animes", index: 0 })
+  const ouvrirFiche = (groupe: "animes" | "jeux" | "kurumi", index: number) => { setFiche({ groupe, index }); setOuvert("fiche") }
+
+  const depuisAnime = (anime: Anime): ElementFiche => ({
+    cle: `anime-${anime.idAnilist}`,
+    nom: anime.nom,
+    visuel: <img src={anime.affiche} alt="" width={320} height={453} className="aspect-[2/3] w-16 shrink-0 rounded-md object-cover ring-1 ring-foreground/10" />,
+    fond: anime.affiche,
+    details: [
+      anime.annee,
+      anime.episodes && t(`${anime.episodes} épisode${anime.episodes > 1 ? "s" : ""}`, `${anime.episodes} episode${anime.episodes > 1 ? "s" : ""}`),
+      anime.studio,
+    ]
+      .filter(Boolean)
+      .join(" · "),
+    texte: l(anime.resume),
+    trailer: anime.trailer,
+    lien: { url: `https://anilist.co/anime/${anime.idAnilist}`, libelle: t("Fiche complète sur AniList", "Full page on AniList") },
+  })
+  const depuisJeu = (jeu: Loisir): ElementFiche => ({
+    cle: `jeu-${jeu.slug}`,
+    nom: jeu.nom,
+    visuel: (
+      <span className="grid size-16 shrink-0 place-items-center overflow-hidden rounded-xl bg-muted ring-1 ring-foreground/10">
+        <img
+          src={icone(jeu)}
+          alt=""
+          className={cn(jeu.vignette ? "size-full object-cover" : "size-9 object-contain", jeu.sombre && "dark:brightness-0 dark:invert")}
+        />
+      </span>
+    ),
+    fond: icone(jeu),
+    details: l(jeu.detail),
+    texte: l(jeu.description),
+    trailer: jeu.trailer,
+    lien: { url: jeu.url, libelle: t("Site officiel", "Official website") },
+  })
+  const fiches = {
+    animes: ANIMES.titres.map(depuisAnime),
+    jeux: JEUX.liste.map(depuisJeu),
+    kurumi: [depuisAnime(CRYPTO.anime)],
+  }
   const ouvrirParrainage = (choix: Parrainage) => { setParrainage(choix); setOuvert("parrainage") }
+  const [onglet, setOnglet] = useState(0)
+  const boutons = useRef<(HTMLButtonElement | null)[]>([])
+
+  // Flèches gauche et droite, Début et Fin : le clavier attendu d'une liste d'onglets.
+  const clavier = (evenement: KeyboardEvent) => {
+    const cible = { ArrowRight: onglet + 1, ArrowLeft: onglet - 1, Home: 0, End: ONGLETS.length - 1 }[evenement.key]
+    if (cible === undefined) return
+    evenement.preventDefault()
+    const index = (cible + ONGLETS.length) % ONGLETS.length
+    setOnglet(index)
+    boutons.current[index]?.focus()
+  }
 
   return (
     <section id="loisirs" className="py-10 lg:py-14 px-6 lg:px-12 relative">
@@ -142,72 +193,140 @@ export function LoisirsSection() {
           )}
         />
 
-        <Bloc titre={t("Animés", "Anime")} texte={ANIMES.texte}>
-          <div className="space-y-6">
-            <ul className="flex flex-wrap items-center gap-2">
-              {ANIMES.chiffres.map(({ valeur, libelle }) => (
-                <li
-                  key={libelle.fr}
-                  className="flex items-baseline gap-2 rounded-full border border-border bg-card px-4 py-2 text-sm text-muted-foreground"
-                >
-                  <span className="text-base font-semibold tabular-nums text-foreground">{valeur}</span>
-                  {l(libelle)}
-                </li>
-              ))}
-              <li>
+        <motion.div variants={fadeInUp} className="mt-10">
+          {/* Une pastille glisse sous l'onglet actif, comme dans la barre de navigation. */}
+          <div
+            role="tablist"
+            aria-label={t("Loisirs", "Hobbies")}
+            onKeyDown={clavier}
+            className="inline-flex rounded-xl border border-border bg-card p-1"
+          >
+            {ONGLETS.map(({ id, nom, icone: Icone }, index) => {
+              const actif = index === onglet
+              return (
                 <button
+                  key={id}
+                  ref={(bouton) => {
+                    boutons.current[index] = bouton
+                  }}
                   type="button"
-                  onClick={() => setOuvert("anilist")}
-                  className="lien-souligne ml-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
+                  role="tab"
+                  id={`loisirs-onglet-${id}`}
+                  aria-selected={actif}
+                  aria-controls="loisirs-panneau"
+                  tabIndex={actif ? 0 : -1}
+                  onClick={() => setOnglet(index)}
+                  className={cn(
+                    "relative flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:px-4",
+                    actif ? "text-foreground" : "text-muted-foreground hover:text-foreground"
+                  )}
                 >
-                  {t("Ma liste sur AniList", "My AniList")}
+                  {actif && (
+                    <motion.span
+                      layoutId="loisirs-pastille"
+                      transition={{ type: "spring", duration: 0.4, bounce: 0.15 }}
+                      className="absolute inset-0 rounded-lg bg-muted"
+                      aria-hidden="true"
+                    />
+                  )}
+                  <Icone className="relative size-4" aria-hidden="true" />
+                  <span className="relative">{l(nom)}</span>
                 </button>
-              </li>
-            </ul>
-            <ul className="grid grid-cols-1 gap-3">
-              {ANIMES.genres.map((genre) => (
-                <motion.li key={genre.titre.fr} variants={fadeInUp} className="rounded-xl border border-border bg-card p-5">
-                  <p className="font-semibold tracking-tight text-foreground">{l(genre.titre)}</p>
-                  <p className="mt-2 max-w-[60ch] text-sm/relaxed text-muted-foreground text-pretty">{l(genre.texte)}</p>
-                  <RangeeAffiches titres={genre.titres} label={t("Titres préférés", "Favorite titles")} onClic={ouvrirAnime} />
-                </motion.li>
-              ))}
-            </ul>
+              )
+            })}
           </div>
-        </Bloc>
 
-        <Bloc titre={t("Jeux vidéo", "Video games")} texte={JEUX.texte}>
-          <ul className="grid gap-3 sm:grid-cols-2">
-            {JEUX.liste.map((jeu) => (
-              <CarteLoisir key={jeu.nom} loisir={jeu} onClic={ouvrirLoisir} />
-            ))}
-          </ul>
-        </Bloc>
+          <div id="loisirs-panneau" role="tabpanel" aria-labelledby={`loisirs-onglet-${ONGLETS[onglet].id}`} className="mt-8">
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={ONGLETS[onglet].id}
+                initial={{ opacity: 0, y: 8, filter: "blur(4px)" }}
+                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                exit={{ opacity: 0, y: -8, filter: "blur(4px)" }}
+                transition={{ duration: 0.25, ease: EASE_OUT }}
+              >
+                {ONGLETS[onglet].id === "animes" && (
+                  <div className="grid gap-6 lg:grid-cols-[18rem_minmax(0,1fr)] lg:gap-12">
+                    <div>
+                      <p className="text-pretty text-base/relaxed text-muted-foreground">{l(ANIMES.texte)}</p>
+                      <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-3">
+                        {ANIMES.chiffres.map(({ valeur, libelle }) => (
+                          <li key={libelle.fr}>
+                            <span className="block text-2xl font-semibold tracking-tight tabular-nums text-foreground">{valeur}</span>
+                            <span className="text-xs text-muted-foreground">{l(libelle)}</span>
+                          </li>
+                        ))}
+                      </ul>
+                      <button
+                        type="button"
+                        onClick={() => setOuvert("anilist")}
+                        className="lien-souligne mt-6 text-sm text-muted-foreground transition-colors hover:text-foreground"
+                      >
+                        {t("Ma liste sur AniList", "My AniList")}
+                      </button>
+                    </div>
+                    <div className="min-w-0">
+                      <p className="font-mono text-xs uppercase tracking-[0.18em] text-muted-foreground">
+                        {t("Mes derniers 10/10", "My latest 10/10s")}
+                      </p>
+                      <RangeeAffiches titres={ANIMES.titres} label={t("Mes derniers 10/10", "My latest 10/10s")} onClic={(anime) => ouvrirFiche("animes", ANIMES.titres.indexOf(anime))} />
+                    </div>
+                  </div>
+                )}
 
-        <Bloc titre={t("Crypto", "Crypto")} texte={CRYPTO.texte}>
-          <div className="space-y-4">
-            <CarteParrainage parrainage={CRYPTO.parrainage} onOuvrir={ouvrirParrainage} />
-            <p className="text-xs/relaxed text-muted-foreground text-pretty">{l(CRYPTO.avertissement)}</p>
-            <button
-              type="button"
-              onClick={() => ouvrirAnime(CRYPTO.anime)}
-              className="group flex w-full items-center gap-4 rounded-xl border border-border bg-card p-3 text-left transition-[border-color,scale] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:border-accent/50 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <img
-                src={CRYPTO.anime.affiche}
-                alt=""
-                width={320}
-                height={453}
-                loading="lazy"
-                className="aspect-[2/3] w-16 shrink-0 rounded-md object-cover ring-1 ring-foreground/10"
-              />
-              <span className="min-w-0">
-                <span className="block font-semibold text-foreground">{CRYPTO.anime.nom}</span>
-                <span className="mt-1 block text-sm/relaxed text-muted-foreground text-pretty">{l(CRYPTO.anime.texte)}</span>
-              </span>
-            </button>
+                {ONGLETS[onglet].id === "jeux" && (
+                  <div>
+                    <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
+                      <p className="max-w-[70ch] text-pretty text-base/relaxed text-muted-foreground">{l(JEUX.texte)}</p>
+                      <button
+                        type="button"
+                        onClick={() => ouvrirLoisir(JEUX.steam)}
+                        className="lien-souligne text-sm text-muted-foreground transition-colors hover:text-foreground"
+                      >
+                        {t("Mon profil Steam", "My Steam profile")}
+                      </button>
+                    </div>
+                    <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                      {JEUX.liste.map((jeu, index) => (
+                        <CarteLoisir key={jeu.nom} loisir={jeu} onClic={() => ouvrirFiche("jeux", index)} />
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                {ONGLETS[onglet].id === "crypto" && (
+                  <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_26rem] lg:gap-12">
+                    <div className="space-y-6">
+                      <p className="text-pretty text-base/relaxed text-muted-foreground">{l(CRYPTO.texte)}</p>
+                        <button
+                          type="button"
+                          onClick={() => ouvrirFiche("kurumi", 0)}
+                          className="group flex w-full items-center gap-4 rounded-xl border border-border bg-card p-3 text-left transition-[border-color,scale] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:border-accent/50 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        >
+                          <img
+                            src={CRYPTO.anime.affiche}
+                            alt=""
+                            width={320}
+                            height={453}
+                            loading="lazy"
+                            className="aspect-[2/3] w-16 shrink-0 rounded-md object-cover ring-1 ring-foreground/10"
+                          />
+                          <span className="min-w-0">
+                            <span className="block font-semibold text-foreground">{CRYPTO.anime.nom}</span>
+                            <span className="mt-1 block text-sm/relaxed text-muted-foreground text-pretty">{l(CRYPTO.anime.texte)}</span>
+                          </span>
+                        </button>
+                    </div>
+                    <div className="space-y-4">
+                      <CarteParrainage parrainage={CRYPTO.parrainage} onOuvrir={ouvrirParrainage} />
+                      <p className="text-xs/relaxed text-muted-foreground text-pretty">{l(CRYPTO.avertissement)}</p>
+                    </div>
+                  </div>
+                )}
+              </motion.div>
+            </AnimatePresence>
           </div>
-        </Bloc>
+        </motion.div>
       </motion.div>
 
       <TechModal
@@ -225,13 +344,12 @@ export function LoisirsSection() {
         techUrl={ANIMES.profil}
         techIcon="anilist"
       />
-      <ExternalLinkModal
-        isOpen={ouvert === "anime"}
+      <Fiche
+        liste={fiches[fiche.groupe]}
+        index={fiche.index}
+        isOpen={ouvert === "fiche"}
         onClose={() => setOuvert(null)}
-        icon={<img src={anime?.affiche} alt="" className="size-full rounded-md object-cover" />}
-        title={anime?.nom ?? ""}
-        subtitle={t("Fiche sur AniList", "AniList page")}
-        url={anime ? `https://anilist.co/anime/${anime.idAnilist}` : ""}
+        onIndex={(index) => setFiche({ ...fiche, index })}
       />
       <ExternalLinkModal
         isOpen={ouvert === "parrainage"}
