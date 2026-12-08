@@ -1,4 +1,5 @@
-import type { PointerEvent } from "react"
+import { useRef, type FocusEvent, type PointerEvent } from "react"
+import { ChevronLeft, ChevronRight } from "lucide-react"
 import {
   motion,
   useMotionTemplate,
@@ -9,11 +10,15 @@ import {
   type Variants,
 } from "framer-motion"
 import type { Anime } from "@/data/loisirs"
+import { useLangue } from "@/lib/langue"
 
 const EASE_OUT: [number, number, number, number] = [0.23, 1, 0.32, 1]
 
 /** Inclinaison maximale de l'affiche sous le pointeur, en degrés. */
 const INCLINAISON = 12
+
+/** Rotation de chaque affiche dans l'éventail, en degrés : le motif se répète toutes les quatre. */
+const EVENTAIL = [-3, 2, -2, 3]
 
 /**
  * Entrée d'une affiche : elle se dévoile de bas en haut pendant que l'image,
@@ -23,8 +28,9 @@ const entree = (reduit: boolean | null): Variants =>
   reduit
     ? { hidden: { opacity: 0 }, visible: { opacity: 1, transition: { duration: 0.3 } } }
     : {
-        hidden: { opacity: 0, y: 24, clipPath: "inset(100% 0% 0% 0%)" },
-        visible: { opacity: 1, y: 0, clipPath: "inset(0% 0% 0% 0%)", transition: { duration: 0.7, ease: EASE_OUT } },
+        hidden: { opacity: 0, y: 24, clipPath: "inset(100% -20% -20% -20%)" },
+        // Marges négatives une fois dévoilée : le masque ne rogne ni le soulèvement, ni l'inclinaison, ni l'ombre du survol.
+        visible: { opacity: 1, y: 0, clipPath: "inset(-20% -20% -20% -20%)", transition: { duration: 0.7, ease: EASE_OUT } },
       }
 
 const pose = (reduit: boolean | null): Variants =>
@@ -40,7 +46,7 @@ const cascade: Variants = {
  * ressort et un reflet suit le curseur ; au doigt, elle reste à plat et son
  * titre est affiché d'office, puisqu'aucun survol ne viendrait le révéler.
  */
-function AfficheAnime({ anime, onClic }: { anime: Anime; onClic: (anime: Anime) => void }) {
+function AfficheAnime({ anime, index, onClic }: { anime: Anime; index: number; onClic: (anime: Anime) => void }) {
   const reduit = useReducedMotion()
   const px = useMotionValue(0.5)
   const py = useMotionValue(0.5)
@@ -57,17 +63,27 @@ function AfficheAnime({ anime, onClic }: { anime: Anime; onClic: (anime: Anime) 
     px.set((e.clientX - cadre.left) / cadre.width)
     py.set((e.clientY - cadre.top) / cadre.height)
   }
+  // Affiche à moitié cachée au bord de la bande : elle défile pour se montrer en entier.
+  const montrer = (e: PointerEvent<HTMLButtonElement> | FocusEvent<HTMLButtonElement>) =>
+    e.currentTarget.scrollIntoView({ block: "nearest", inline: "nearest", behavior: reduit ? "auto" : "smooth" })
   const relacher = () => {
     px.set(0.5)
     py.set(0.5)
   }
 
   return (
-    <motion.li variants={entree(reduit)} className="w-28 shrink-0 snap-start [perspective:800px] sm:w-auto">
+    // Posée de biais dans l'éventail, elle se redresse et passe devant ses voisines au survol ou au focus.
+    <motion.li
+      variants={entree(reduit)}
+      style={{ rotate: `${EVENTAIL[index % EVENTAIL.length]}deg` }}
+      className="relative -ml-4 w-32 shrink-0 snap-start transition-[rotate] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] [perspective:800px] first:ml-0 hover:z-10 hover:!rotate-0 focus-within:z-10 focus-within:!rotate-0 sm:w-36"
+    >
       <motion.button
         type="button"
         onClick={() => onClic(anime)}
         onPointerMove={suivre}
+        onPointerEnter={montrer}
+        onFocus={montrer}
         onPointerLeave={relacher}
         style={{ rotateX, rotateY }}
         whileHover={reduit ? undefined : { y: -6 }}
@@ -102,23 +118,45 @@ function AfficheAnime({ anime, onClic }: { anime: Anime; onClic: (anime: Anime) 
 }
 
 /**
- * Rangée d'affiches en cascade. Elle se déclenche quand elle entre elle-même à
- * l'écran, pas avec la section. Mobile : une bande qui défile au doigt ; dès
- * `sm`, les cinq affiches tiennent sur une ligne.
+ * Éventail d'affiches qui défile de gauche à droite : au doigt, au pavé
+ * tactile, ou avec les flèches. La cascade d'entrée se déclenche quand la
+ * rangée entre elle-même à l'écran, pas avec la section.
  */
 export function RangeeAffiches({ titres, label, onClic }: { titres: Anime[]; label: string; onClic: (anime: Anime) => void }) {
+  const { t } = useLangue()
+  const reduit = useReducedMotion()
+  const piste = useRef<HTMLUListElement>(null)
+  const defiler = (sens: 1 | -1) => {
+    const liste = piste.current
+    if (!liste) return
+    liste.scrollBy({ left: sens * liste.clientWidth * 0.8, behavior: reduit ? "auto" : "smooth" })
+  }
+  const fleche =
+    "grid size-9 place-items-center rounded-full border border-border bg-card text-muted-foreground transition-[color,border-color,scale] duration-150 hover:border-accent/50 hover:text-foreground active:scale-[0.94] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+
   return (
-    <motion.ul
-      aria-label={label}
-      variants={cascade}
-      initial="hidden"
-      whileInView="visible"
-      viewport={{ once: true, amount: 0.4 }}
-      className="-mx-5 mt-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-2 sm:mx-0 sm:grid sm:grid-cols-5 sm:overflow-visible sm:px-0 sm:pb-0"
-    >
-      {titres.map((anime) => (
-        <AfficheAnime key={anime.idAnilist} anime={anime} onClic={onClic} />
-      ))}
-    </motion.ul>
+    <div>
+      <motion.ul
+        ref={piste}
+        aria-label={label}
+        variants={cascade}
+        initial="hidden"
+        whileInView="visible"
+        viewport={{ once: true, amount: 0.4 }}
+        className="-mx-2 flex snap-x snap-proximity scroll-px-8 overflow-x-auto px-6 py-10 [mask-image:linear-gradient(90deg,transparent,#000_1.5rem,#000_calc(100%-1.5rem),transparent)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
+        {titres.map((anime, index) => (
+          <AfficheAnime key={anime.idAnilist} anime={anime} index={index} onClic={onClic} />
+        ))}
+      </motion.ul>
+      <div className="mt-1 flex justify-end gap-2">
+        <button type="button" onClick={() => defiler(-1)} aria-label={t("Affiches précédentes", "Previous posters")} className={fleche}>
+          <ChevronLeft className="size-4" aria-hidden="true" />
+        </button>
+        <button type="button" onClick={() => defiler(1)} aria-label={t("Affiches suivantes", "Next posters")} className={fleche}>
+          <ChevronRight className="size-4" aria-hidden="true" />
+        </button>
+      </div>
+    </div>
   )
 }
