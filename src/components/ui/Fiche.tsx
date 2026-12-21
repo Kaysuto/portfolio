@@ -1,8 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react"
 import { AnimatePresence, motion, type PanInfo, type Variants } from "framer-motion"
-import { ChevronLeft, ChevronRight, Play } from "lucide-react"
+import { ArrowUpRight, ChevronLeft, ChevronRight, Play } from "lucide-react"
 import { Modal } from "./Modal"
-import { Button } from "./button"
 import { useLangue } from "@/lib/langue"
 
 /**
@@ -21,7 +20,7 @@ function BandeAnnonce({ nom, trailer, fond }: { nom: string; trailer: string; fo
         title={t(`Bande-annonce de ${nom}`, `${nom} trailer`)}
         allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
         allowFullScreen
-        className="aspect-video w-full bg-black"
+        className="aspect-video w-full rounded-lg bg-black"
       />
     )
   }
@@ -30,11 +29,11 @@ function BandeAnnonce({ nom, trailer, fond }: { nom: string; trailer: string; fo
     <button
       type="button"
       onClick={() => setLancee(true)}
-      className="group relative grid aspect-video w-full place-items-center overflow-hidden border-[2.5px] border-foreground bg-muted"
+      className="group relative grid aspect-video w-full place-items-center overflow-hidden rounded-lg bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       {/* L'image floutée tient lieu de vignette, pour ne rien demander à YouTube avant le clic. */}
       <img src={fond} alt="" aria-hidden="true" className="absolute inset-0 size-full scale-110 object-cover blur-xl brightness-50" />
-      <span className="recitatif papier relative flex items-center gap-2 px-4 py-2.5 font-bold transition-colors duration-100 group-hover:bg-accent">
+      <span className="relative flex items-center gap-2 rounded-full bg-white/95 px-4 py-2 text-sm font-medium text-black shadow-lg transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-105 group-active:scale-95">
         <Play className="size-4 fill-current" aria-hidden="true" />
         {t("Voir la bande-annonce", "Watch the trailer")}
       </span>
@@ -119,6 +118,9 @@ export function Fiche({
     else if (info.offset.x > SEUIL_GLISSE || info.velocity.x > VITESSE_GLISSE) aller(-1)
   }
 
+  const fleche =
+    "grid size-9 place-items-center rounded-full border border-border text-muted-foreground transition-[color,border-color,scale] duration-150 hover:border-accent/50 hover:text-foreground active:scale-[0.94] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+
   return (
     <Modal isOpen={isOpen} onClose={onClose} maxWidth="max-w-2xl" className="max-h-[90dvh] overflow-x-hidden overflow-y-auto">
       <AnimatePresence mode="wait" initial={false} custom={sens}>
@@ -139,12 +141,12 @@ export function Fiche({
           <div className="flex items-center gap-4 pr-10">
             {element.visuel}
             <div className="min-w-0">
-              <h3 className="text-2xl/tight">{element.nom}</h3>
-              <p className="mt-1.5 font-medium text-muted-foreground">{element.details}</p>
+              <h3 className="text-lg font-semibold tracking-tight text-foreground text-balance">{element.nom}</h3>
+              <p className="mt-1 font-mono text-xs text-accent-texte">{element.details}</p>
             </div>
           </div>
 
-          <p className="text-base/relaxed text-pretty">{element.texte}</p>
+          <p className="text-sm/relaxed text-muted-foreground text-pretty">{element.texte}</p>
 
           {/* `key` : changer de fiche remet la vidéo à l'arrêt. */}
           {element.trailer && <BandeAnnonce key={element.cle} nom={element.nom} trailer={element.trailer} fond={element.fond} />}
@@ -156,21 +158,22 @@ export function Fiche({
           href={element.lien.url}
           target="_blank"
           rel="noopener noreferrer"
-          className="lien font-bold"
+          className="lien-souligne inline-flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
         >
           {element.lien.libelle}
+          <ArrowUpRight className="size-3.5" aria-hidden="true" />
         </a>
         {navigable && (
           <div className="flex items-center gap-2">
-            <Button variant="outline" size="icon" onClick={() => aller(-1)} aria-label={t("Précédent", "Previous")}>
-              <ChevronLeft aria-hidden="true" />
-            </Button>
-            <span className="min-w-14 text-center font-medium tabular-nums">
+            <button type="button" onClick={() => aller(-1)} aria-label={t("Précédent", "Previous")} className={fleche}>
+              <ChevronLeft className="size-4" aria-hidden="true" />
+            </button>
+            <span className="min-w-12 text-center font-mono text-xs tabular-nums text-muted-foreground">
               {index + 1} / {liste.length}
             </span>
-            <Button variant="outline" size="icon" onClick={() => aller(1)} aria-label={t("Suivant", "Next")}>
-              <ChevronRight aria-hidden="true" />
-            </Button>
+            <button type="button" onClick={() => aller(1)} aria-label={t("Suivant", "Next")} className={fleche}>
+              <ChevronRight className="size-4" aria-hidden="true" />
+            </button>
           </div>
         )}
       </div>

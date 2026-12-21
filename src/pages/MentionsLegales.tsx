@@ -1,4 +1,7 @@
-import { EntetePage } from "@/components/ui/EntetePage"
+import { motion } from "framer-motion"
+import { Button } from "@/components/ui/button"
+import { ArrowLeft, ShieldCheck, Scale, Globe, Lock } from "lucide-react"
+import { Link } from "react-router-dom"
 import { useSeo } from "@/hooks/useSeo"
 import { useLangue } from "@/lib/langue"
 
@@ -13,66 +16,92 @@ export default function MentionsLegales() {
     path: "/legal-notice",
   });
   return (
-    <div className="planche pb-20 pt-12 md:pb-28 md:pt-28">
-          <EntetePage titre={t("Mentions légales", "Legal notice")}>
-              <p className="mt-6">
+    <div className="min-h-screen relative flex flex-col">
+      <div className="flex-1 pt-32 pb-20 px-6 relative z-10">
+        <motion.div 
+          className="max-w-4xl mx-auto"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5 }}
+        >
+          <Link to="/">
+            <Button variant="ghost" className="mb-8 text-muted-foreground hover:text-accent-texte">
+              <ArrowLeft />
+              {t("Retour à l'accueil", "Back to home")}
+            </Button>
+          </Link>
+
+          <div className="space-y-8">
+            <header className="border-b border-border/50 pb-10">
+              <h1 className="mb-6 text-3xl font-semibold leading-[1.05] tracking-[-0.035em] md:text-5xl">
+                {t(
+                  <>Mentions <span className="text-accent-texte">Légales</span></>,
+                  <>Legal <span className="text-accent-texte">Notice</span></>
+                )}
+              </h1>
+              <p className="text-sm text-muted-foreground">
                 {t("Dernière mise à jour : ", "Last updated: ")}
                 {new Date().toLocaleDateString(t('fr-FR', 'en-GB'), { day: 'numeric', month: 'long', year: 'numeric' })}
               </p>
               {langue === "en" && (
-                <p className="mt-2">
+                <p className="mt-4 text-sm text-muted-foreground">
                   This is a translation provided for convenience; the French version is the reference text.
                 </p>
               )}
-          </EntetePage>
+            </header>
 
-          <div className="mt-14 max-w-[72ch] space-y-14 leading-relaxed">
-            <div className="space-y-14">
+            <div className="grid md:grid-cols-2 gap-6">
               {/* Éditeur */}
-              <section className="space-y-5 border-t-[2.5px] border-foreground pt-6">
-                <h2 className="text-2xl md:text-3xl">{t("Éditeur", "Publisher")}</h2>
-                <div className="space-y-7">
+              <section className="space-y-4">
+                <div className="flex items-center gap-3 text-accent-texte">
+                  <Scale className="size-5" />
+                  <h2 className="font-mono text-xs font-medium uppercase tracking-[0.25em]">{t("Éditeur", "Publisher")}</h2>
+                </div>
+                <div className="bg-card rounded-lg ring-1 ring-foreground/10 p-6 space-y-5">
                   <div>
-                    <p className="font-bold">Kimiya</p>
-                    <p>{t("Entrepreneur individuel (micro-entreprise)", "Sole trader (French micro-entreprise)")}</p>
+                    <p className="text-base font-medium">Kimiya</p>
+                    <p className="text-sm text-muted-foreground">{t("Entrepreneur individuel (micro-entreprise)", "Sole trader (French micro-entreprise)")}</p>
                   </div>
-                  <div>
-                    <p className="text-lg font-bold">{t("Identifiants", "Company identifiers")}</p>
-                    <p>{t("SIRET : ", "SIRET: ")}<span>91450990600022</span></p>
-                    <p>{t("TVA : ", "VAT: ")}<span>FR63914509906</span></p>
-                    <p>{t("APE : ", "APE code: ")}<span>{t("6201Z (Programmation informatique)", "6201Z (Computer programming)")}</span></p>
+                  <div className="space-y-1 pt-4 border-t border-border/50">
+                    <p className="font-mono text-xs font-medium uppercase tracking-[0.2em] text-accent-texte/70">{t("Identifiants", "Company identifiers")}</p>
+                    <p className="text-base">{t("SIRET : ", "SIRET: ")}<span className="text-foreground">91450990600022</span></p>
+                    <p className="text-base">{t("TVA : ", "VAT: ")}<span className="text-foreground">FR63914509906</span></p>
+                    <p className="text-base">{t("APE : ", "APE code: ")}<span className="text-foreground">{t("6201Z (Programmation informatique)", "6201Z (Computer programming)")}</span></p>
                   </div>
-                  <div>
-                    <p className="text-lg font-bold">Contact</p>
-                    <p>
-                      {t("Email : ", "Email: ")}<a href="mailto:contact@kaysuto.fr" className="lien font-medium">contact@kaysuto.fr</a>
+                  <div className="space-y-1 pt-4 border-t border-border/50">
+                    <p className="font-mono text-xs font-medium uppercase tracking-[0.2em] text-accent-texte/70">Contact</p>
+                    <p className="text-base">
+                      {t("Email : ", "Email: ")}<a href="mailto:contact@kaysuto.fr" className="text-accent-texte hover:underline">contact@kaysuto.fr</a>
                     </p>
-                    <p>
-                      {t("Directeur de publication : ", "Publication director: ")}<span>Kimiya</span>
+                    <p className="text-sm text-muted-foreground">
+                      {t("Directeur de publication : ", "Publication director: ")}<span className="text-foreground">Kimiya</span>
                     </p>
                   </div>
                 </div>
               </section>
 
               {/* Hébergement */}
-              <section className="space-y-5 border-t-[2.5px] border-foreground pt-6">
-                <h2 className="text-2xl md:text-3xl">{t("Hébergement", "Hosting")}</h2>
-                <div className="space-y-7">
+              <section className="space-y-4">
+                <div className="flex items-center gap-3 text-accent-texte">
+                  <Globe className="size-5" />
+                  <h2 className="font-mono text-xs font-medium uppercase tracking-[0.25em]">{t("Hébergement", "Hosting")}</h2>
+                </div>
+                <div className="bg-card rounded-lg ring-1 ring-foreground/10 p-6 space-y-6">
                   <div>
-                    <p className="text-lg font-bold">{t("Serveur", "Server")}</p>
-                    <p className="font-bold">{t("Auto-hébergé", "Self-hosted")}</p>
-                    <p>{t("Serveur personnel situé en France, administré avec Coolify", "Personal server located in France, administered with Coolify")}</p>
+                    <p className="font-mono text-xs font-medium uppercase tracking-[0.2em] text-accent-texte/70 mb-2">{t("Serveur", "Server")}</p>
+                    <p className="text-base font-medium">{t("Auto-hébergé", "Self-hosted")}</p>
+                    <p className="text-sm text-muted-foreground">{t("Serveur personnel situé en France, administré avec Coolify", "Personal server located in France, administered with Coolify")}</p>
                   </div>
-                  <div>
-                    <p className="text-lg font-bold">{t("Proxy & protection", "Proxy & protection")}</p>
-                    <p className="font-bold">Cloudflare, Inc.</p>
-                    <p>101 Townsend St, San Francisco, CA 94107, USA</p>
+                  <div className="pt-4 border-t border-border/50">
+                    <p className="font-mono text-xs font-medium uppercase tracking-[0.2em] text-accent-texte/70 mb-2">{t("Proxy & protection", "Proxy & protection")}</p>
+                    <p className="text-base font-medium">Cloudflare, Inc.</p>
+                    <p className="text-sm text-muted-foreground">101 Townsend St, San Francisco, CA 94107, USA</p>
                   </div>
-                  <div>
-                    <p className="text-lg font-bold">{t("Base de données & Backend", "Database & backend")}</p>
-                    <p className="font-bold">Supabase Inc.</p>
-                    <p>65 Chulia Street #38-02/03, OCBC Centre, Singapore 049513</p>
-                    <p>{t("Données stockées dans la région EU (Frankfurt, AWS eu-central-1)", "Data stored in the EU region (Frankfurt, AWS eu-central-1)")}</p>
+                  <div className="pt-4 border-t border-border/50">
+                    <p className="font-mono text-xs font-medium uppercase tracking-[0.2em] text-accent-texte/70 mb-2">{t("Base de données & Backend", "Database & backend")}</p>
+                    <p className="text-base font-medium">Supabase Inc.</p>
+                    <p className="text-sm text-muted-foreground">65 Chulia Street #38-02/03, OCBC Centre, Singapore 049513</p>
+                    <p className="text-sm text-muted-foreground mt-1">{t("Données stockées dans la région EU (Frankfurt, AWS eu-central-1)", "Data stored in the EU region (Frankfurt, AWS eu-central-1)")}</p>
                   </div>
                 </div>
               </section>
@@ -80,11 +109,14 @@ export default function MentionsLegales() {
 
 
 {/* Données personnelles & RGPD */}
-            <section className="space-y-5 border-t-[2.5px] border-foreground pt-6">
-              <h2 className="text-2xl md:text-3xl">{t("Données personnelles & Cookies", "Personal data & cookies")}</h2>
-              <div className="space-y-7">
-                <div className="space-y-3">
-                  <p>
+            <section className="space-y-4">
+              <div className="flex items-center gap-3 text-accent-texte">
+                <Lock className="size-5" />
+                <h2 className="font-mono text-xs font-medium uppercase tracking-[0.25em]">{t("Données personnelles & Cookies", "Personal data & cookies")}</h2>
+              </div>
+              <div className="bg-card rounded-lg ring-1 ring-foreground/10 p-6 space-y-6">
+                <div className="border-l-2 border-accent pl-4">
+                  <p className="text-sm/relaxed text-muted-foreground">
                     {t(
                       "Ce site respecte votre vie privée. Aucune donnée personnelle n'est collectée à des fins commerciales ou publicitaires.",
                       "This site respects your privacy. No personal data is collected for commercial or advertising purposes."
@@ -92,59 +124,63 @@ export default function MentionsLegales() {
                   </p>
                 </div>
 
-                <div className="space-y-3">
-                  <h3 className="text-lg">{t("Données collectées", "Data collected")}</h3>
-                  <ul className="list-disc space-y-2 pl-5 marker:text-accent-texte">
-                    <li>
+                <div className="pt-6 border-t border-border/50 space-y-4">
+                  <h3 className="font-mono text-xs font-medium uppercase tracking-[0.2em] text-accent-texte">{t("Données collectées", "Data collected")}</h3>
+                  <ul className="space-y-2 text-sm/relaxed text-muted-foreground">
+                    <li className="flex gap-3">
+                      <span className="text-accent-texte mt-0.5">•</span>
                       {t(
-                        <span><strong>Données de navigation</strong> — adresse IP et pages consultées, collectées automatiquement par le serveur et par Cloudflare à des fins techniques et de sécurité. Durée de conservation : 30 jours.</span>,
-                        <span><strong>Browsing data</strong> — IP address and pages visited, collected automatically by the server and by Cloudflare for technical and security purposes. Retention period: 30 days.</span>
+                        <span><span className="text-foreground font-medium">Données de navigation</span> — adresse IP et pages consultées, collectées automatiquement par le serveur et par Cloudflare à des fins techniques et de sécurité. Durée de conservation : 30 jours.</span>,
+                        <span><span className="text-foreground font-medium">Browsing data</span> — IP address and pages visited, collected automatically by the server and by Cloudflare for technical and security purposes. Retention period: 30 days.</span>
                       )}
                     </li>
-                    <li>
+                    <li className="flex gap-3">
+                      <span className="text-accent-texte mt-0.5">•</span>
                       {t(
-                        <span><strong>Avis sur le portfolio</strong> — si vous notez le site, seule la note (de 1 à 5) et sa date sont enregistrées chez Supabase (région UE), sans nom, adresse e-mail ni adresse IP associés. Le site n'en publie que la moyenne et le nombre.</span>,
-                        <span><strong>Portfolio ratings</strong> — if you rate the site, only the rating (1 to 5) and its date are stored with Supabase (EU region), with no name, email address or IP address attached. The site only publishes the average and the count.</span>
+                        <span><span className="text-foreground font-medium">Avis sur le portfolio</span> — si vous notez le site, seule la note (de 1 à 5) et sa date sont enregistrées chez Supabase (région UE), sans nom, adresse e-mail ni adresse IP associés. Le site n'en publie que la moyenne et le nombre.</span>,
+                        <span><span className="text-foreground font-medium">Portfolio ratings</span> — if you rate the site, only the rating (1 to 5) and its date are stored with Supabase (EU region), with no name, email address or IP address attached. The site only publishes the average and the count.</span>
                       )}
                     </li>
                   </ul>
                 </div>
 
-                <div className="space-y-3">
-                  <h3 className="text-lg">Cookies</h3>
-                  <p>
+                <div className="pt-6 border-t border-border/50 space-y-4">
+                  <h3 className="font-mono text-xs font-medium uppercase tracking-[0.2em] text-accent-texte">Cookies</h3>
+                  <p className="text-sm/relaxed text-muted-foreground">
                     {t(
                       "Ce site utilise un unique cookie technique et quelques préférences enregistrées dans votre navigateur, strictement nécessaires à son fonctionnement :",
                       "This site uses a single technical cookie and a few preferences saved in your browser, strictly necessary for it to work:"
                     )}
                   </p>
-                  <ul className="list-disc space-y-2 pl-5 marker:text-accent-texte">
-                    <li>
+                  <ul className="space-y-2 text-sm/relaxed text-muted-foreground">
+                    <li className="flex gap-3">
+                      <span className="text-accent-texte mt-0.5">•</span>
                       {t(
-                        <span><strong>Préférence de thème</strong> (clair / sombre) — stockée dans votre navigateur (cookie + localStorage), sans transmission à un serveur tiers. Ce cookie est exempté de consentement au titre de l'article 82 de la loi Informatique et Libertés.</span>,
-                        <span><strong>Theme preference</strong> (light / dark) — stored in your browser (cookie + localStorage) and never sent to a third-party server. This cookie is exempt from consent under Article 82 of the French Data Protection Act (loi Informatique et Libertés).</span>
+                        <span><span className="text-foreground font-medium">Préférence de thème</span> (clair / sombre) — stockée dans votre navigateur (cookie + localStorage), sans transmission à un serveur tiers. Ce cookie est exempté de consentement au titre de l'article 82 de la loi Informatique et Libertés.</span>,
+                        <span><span className="text-foreground font-medium">Theme preference</span> (light / dark) — stored in your browser (cookie + localStorage) and never sent to a third-party server. This cookie is exempt from consent under Article 82 of the French Data Protection Act (loi Informatique et Libertés).</span>
                       )}
                     </li>
-                    <li>
+                    <li className="flex gap-3">
+                      <span className="text-accent-texte mt-0.5">•</span>
                       {t(
-                        <span><strong>Langue et lecteur audio</strong> — la langue choisie (français / anglais), la dernière piste écoutée et le volume, ainsi que la note déjà donnée au portfolio, stockés uniquement dans votre navigateur (localStorage), sans transmission à un serveur. Également exemptés de consentement.</span>,
-                        <span><strong>Language and audio player</strong> — your chosen language (French / English), the last track played and the volume, plus any rating you already gave the portfolio, stored only in your browser (localStorage) and never sent to a server. Also exempt from consent.</span>
+                        <span><span className="text-foreground font-medium">Langue et lecteur audio</span> — la langue choisie (français / anglais), la dernière piste écoutée et le volume, ainsi que la note déjà donnée au portfolio, stockés uniquement dans votre navigateur (localStorage), sans transmission à un serveur. Également exemptés de consentement.</span>,
+                        <span><span className="text-foreground font-medium">Language and audio player</span> — your chosen language (French / English), the last track played and the volume, plus any rating you already gave the portfolio, stored only in your browser (localStorage) and never sent to a server. Also exempt from consent.</span>
                       )}
                     </li>
                   </ul>
-                  <p>
+                  <p className="text-sm/relaxed text-muted-foreground">
                     {t(
                       <>
-                        Les statistiques de visite sont mesurées via <strong>Umami Analytics</strong>, un outil respectueux de la vie privée : aucun cookie n'est déposé, aucune donnée personnelle n'est collectée, et les données sont agrégées de façon anonyme.
+                        Les statistiques de visite sont mesurées via <span className="text-foreground font-medium">Umami Analytics</span>, un outil respectueux de la vie privée : aucun cookie n'est déposé, aucune donnée personnelle n'est collectée, et les données sont agrégées de façon anonyme.
                         Vous pouvez consulter les statistiques publiques du site à tout moment.
                       </>,
                       <>
-                        Visitor statistics are measured with <strong>Umami Analytics</strong>, a privacy-friendly tool: no cookie is set, no personal data is collected, and the data is aggregated anonymously.
+                        Visitor statistics are measured with <span className="text-foreground font-medium">Umami Analytics</span>, a privacy-friendly tool: no cookie is set, no personal data is collected, and the data is aggregated anonymously.
                         You can view the site's public statistics at any time.
                       </>
                     )}
                   </p>
-                  <p>
+                  <p className="text-sm/relaxed text-muted-foreground">
                     {t(
                       "Aucun cookie publicitaire ou traceur tiers n'est déposé sur votre appareil.",
                       "No advertising cookies or third-party trackers are placed on your device."
@@ -152,9 +188,9 @@ export default function MentionsLegales() {
                   </p>
                 </div>
 
-                <div className="space-y-3">
-                  <h3 className="text-lg">{t("Vos droits (RGPD)", "Your rights (GDPR)")}</h3>
-                  <p>
+                <div className="pt-6 border-t border-border/50 space-y-4">
+                  <h3 className="font-mono text-xs font-medium uppercase tracking-[0.2em] text-accent-texte">{t("Vos droits (RGPD)", "Your rights (GDPR)")}</h3>
+                  <p className="text-sm/relaxed text-muted-foreground">
                     {t(
                       <>
                         Conformément au Règlement (UE) 2016/679 (RGPD) et à la loi Informatique et Libertés, vous disposez d'un droit d'accès,
@@ -167,11 +203,11 @@ export default function MentionsLegales() {
                         To exercise these rights, contact:&nbsp;
                       </>
                     )}
-                    <a href="mailto:contact@kaysuto.fr" className="lien font-medium">contact@kaysuto.fr</a>.
+                    <a href="mailto:contact@kaysuto.fr" className="text-accent-texte hover:underline font-medium">contact@kaysuto.fr</a>.
                   </p>
-                  <p>
+                  <p className="text-sm/relaxed text-muted-foreground">
                     {t("En cas de litige, vous pouvez saisir la ", "In the event of a dispute, you may lodge a complaint with the ")}
-                    <a href="https://www.cnil.fr" target="_blank" rel="noreferrer" className="lien font-medium">CNIL</a>
+                    <a href="https://www.cnil.fr" target="_blank" rel="noreferrer" className="text-accent-texte hover:underline font-medium">CNIL</a>
                     {t(
                       " (Commission Nationale de l'Informatique et des Libertés).",
                       " (Commission Nationale de l'Informatique et des Libertés, the French data protection authority)."
@@ -182,34 +218,37 @@ export default function MentionsLegales() {
             </section>
 
             {/* Propriété Intellectuelle */}
-            <section className="space-y-5 border-t-[2.5px] border-foreground pt-6">
-              <h2 className="text-2xl md:text-3xl">{t("Propriété Intellectuelle", "Intellectual property")}</h2>
-              <div className="space-y-7">
+            <section className="space-y-4">
+              <div className="flex items-center gap-3 text-accent-texte">
+                <ShieldCheck className="size-5" />
+                <h2 className="font-mono text-xs font-medium uppercase tracking-[0.25em]">{t("Propriété Intellectuelle", "Intellectual property")}</h2>
+              </div>
+              <div className="bg-card rounded-lg ring-1 ring-foreground/10 p-6 space-y-6">
                 {/* Copyright Principal */}
-                <div className="space-y-3">
-                  <p className="font-bold">
+                <div className="border-l-2 border-accent pl-4 space-y-3">
+                  <p className="text-base font-medium text-foreground">
                     © 2015-{new Date().getFullYear()} Kimiya. {t("Tous droits réservés.", "All rights reserved.")}
                   </p>
-                  <p>
+                  <p className="text-base/relaxed text-muted-foreground font-medium">
                     {t(
                       <>
                         L'ensemble de ce portfolio, incluant mais sans s'y limiter : le code source, le design,
                         l'interface utilisateur, les textes, les images, les créations pixel art, les animations
-                        et tous autres contenus sont la propriété exclusive de <strong>Kimiya</strong>.
+                        et tous autres contenus sont la propriété exclusive de <span className="text-foreground font-medium">Kimiya</span>.
                       </>,
                       <>
                         This entire portfolio, including but not limited to the source code, design,
                         user interface, text, images, pixel art, animations
-                        and all other content, is the exclusive property of <strong>Kimiya</strong>.
+                        and all other content, is the exclusive property of <span className="text-foreground font-medium">Kimiya</span>.
                       </>
                     )}
                   </p>
                 </div>
 
                 {/* Protection Légale */}
-                <div className="space-y-3">
-                  <h3 className="text-lg">{t("Protection Légale", "Legal protection")}</h3>
-                  <p>
+                <div className="pt-6 border-t border-border/50 space-y-4">
+                  <h3 className="font-mono text-xs font-medium uppercase tracking-[0.2em] text-accent-texte">{t("Protection Légale", "Legal protection")}</h3>
+                  <p className="text-base/relaxed text-muted-foreground font-medium">
                     {t(
                       `Ce site web et l'ensemble de ses contenus relèvent de la législation française et internationale
                       sur le droit d'auteur et la propriété intellectuelle. Ils sont protégés par le Code de la
@@ -222,10 +261,11 @@ export default function MentionsLegales() {
                 </div>
 
                 {/* Restrictions d'Utilisation */}
-                <div className="space-y-3">
-                  <h3 className="text-lg">{t("Restrictions d'Utilisation", "Restrictions on use")}</h3>
-                  <ul className="list-disc space-y-2 pl-5 marker:text-accent-texte">
-                    <li>
+                <div className="pt-6 border-t border-border/50 space-y-4">
+                  <h3 className="font-mono text-xs font-medium uppercase tracking-[0.2em] text-accent-texte">{t("Restrictions d'Utilisation", "Restrictions on use")}</h3>
+                  <ul className="space-y-2 text-sm/relaxed text-muted-foreground">
+                    <li className="flex gap-3">
+                      <span className="text-accent-texte mt-0.5">•</span>
                       <span>{t(
                         `Toute reproduction, représentation, modification, publication, adaptation de tout ou partie
                         des éléments du site, quel que soit le moyen ou le procédé utilisé, est interdite sans
@@ -235,7 +275,8 @@ export default function MentionsLegales() {
                         prior written permission.`
                       )}</span>
                     </li>
-                    <li>
+                    <li className="flex gap-3">
+                      <span className="text-accent-texte mt-0.5">•</span>
                       <span>{t(
                         `Toute exploitation non autorisée du site ou de l'un quelconque des éléments qu'il contient
                         sera considérée comme constitutive d'une contrefaçon et poursuivie conformément aux dispositions
@@ -245,7 +286,8 @@ export default function MentionsLegales() {
                         of the French Intellectual Property Code.`
                       )}</span>
                     </li>
-                    <li>
+                    <li className="flex gap-3">
+                      <span className="text-accent-texte mt-0.5">•</span>
                       <span>{t(
                         `Le code source est fourni à titre de démonstration et de référence uniquement pour
                         l'évaluation des compétences professionnelles de l'auteur.`,
@@ -253,7 +295,8 @@ export default function MentionsLegales() {
                         assess the author's professional skills.`
                       )}</span>
                     </li>
-                    <li>
+                    <li className="flex gap-3">
+                      <span className="text-accent-texte mt-0.5">•</span>
                       <span>{t(
                         "Les projets présentés dans ce portfolio restent la propriété de leurs auteurs respectifs.",
                         "The projects shown in this portfolio remain the property of their respective authors."
@@ -263,9 +306,9 @@ export default function MentionsLegales() {
                 </div>
 
                 {/* Exceptions */}
-                <div className="space-y-3">
-                  <h3 className="text-lg">Exceptions</h3>
-                  <p>
+                <div className="pt-6 border-t border-border/50 space-y-4">
+                  <h3 className="font-mono text-xs font-medium uppercase tracking-[0.2em] text-accent-texte">Exceptions</h3>
+                  <p className="text-base/relaxed text-muted-foreground font-medium">
                     {t(
                       `Les bibliothèques, frameworks et composants open-source utilisés dans ce portfolio conservent
                       leurs licences respectives. Vous pouvez consulter le fichier LICENSE à la racine du projet
@@ -278,16 +321,16 @@ export default function MentionsLegales() {
                 </div>
 
                 {/* Contact */}
-                <div>
-                  <p>
+                <div className="pt-6 border-t border-border/50">
+                  <p className="text-base/relaxed text-muted-foreground font-medium">
                     {t(
                       <>
                         Pour toute demande d'autorisation, collaboration ou question concernant l'utilisation de ce
-                        portfolio, veuillez me contacter via la section <strong>Contact</strong> du site.
+                        portfolio, veuillez me contacter via la section <span className="text-accent-texte font-medium">Contact</span> du site.
                       </>,
                       <>
                         For any permission request, collaboration or question about the use of this
-                        portfolio, please reach me through the site's <strong>Contact</strong> section.
+                        portfolio, please reach me through the site's <span className="text-accent-texte font-medium">Contact</span> section.
                       </>
                     )}
                   </p>
@@ -295,6 +338,8 @@ export default function MentionsLegales() {
               </div>
             </section>
           </div>
+        </motion.div>
+      </div>
     </div>
   )
 }

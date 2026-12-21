@@ -1,8 +1,10 @@
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react"
-import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring, useTransform, type MotionValue } from "framer-motion"
-import { Link } from "react-router-dom"
+import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent, type ReactNode } from "react"
+import { AnimatePresence, motion, useInView, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform, type MotionValue, type Variants } from "framer-motion"
+import { ArrowRight, ArrowUpRight, FileText, MapPin } from "lucide-react"
+import { useNavigate } from "react-router-dom"
 import { Button } from "@/components/ui/button"
-import { Bulle } from "@/components/ui/Bulle"
+import { ScrollIndicator } from "@/components/ui/ScrollIndicator"
+import { LettresMontantes } from "@/components/immersion/Texte"
 import { projects } from "@/data/projects"
 import { EASE_OUT } from "@/lib/animations"
 import { useLangue, type Bilingue, type Langue } from "@/lib/langue"
@@ -30,14 +32,151 @@ const TEXTES_ANIMES: Bilingue[] = [
   { fr: "fais d'une idée un produit", en: "turn ideas into products" },
 ]
 
+/** Repères affichés dans leur tuile. */
+const REPERES: { valeur: number; libelle: Bilingue }[] = [
+  { valeur: 24, libelle: { fr: "ans", en: "years old" } },
+  { valeur: 13, libelle: { fr: "ans de code", en: "years of coding" } },
+  { valeur: projects.length, libelle: { fr: "projets réalisés", en: "projects built" } },
+]
+
 /** Le projet mis en avant : le premier de la liste, celui qui ouvre la section Projets. */
 const PROJET_PHARE = projects[0]
+
+/** Les tuiles arrivent l'une après l'autre : le nom d'abord, le personnage ensuite, les détails en dernier. */
+const grille: Variants = { hidden: {}, visible: { transition: { staggerChildren: 0.08, delayChildren: 0.05 } } }
+const tuile: Variants = {
+  hidden: { opacity: 0, y: 16, scale: 0.97 },
+  visible: { opacity: 1, y: 0, scale: 1, transition: { duration: 0.7, ease: EASE_OUT } },
+}
+
+/**
+ * Une case du bento. Elle porte une lueur couleur accent qui suit le curseur :
+ * la position est écrite dans deux variables CSS, sans repasser par React.
+ */
+function Tuile({ children, className }: { children: ReactNode; className?: string }) {
+  const suivre = (evenement: PointerEvent<HTMLDivElement>) => {
+    const cadre = evenement.currentTarget.getBoundingClientRect()
+    evenement.currentTarget.style.setProperty("--x", `${evenement.clientX - cadre.left}px`)
+    evenement.currentTarget.style.setProperty("--y", `${evenement.clientY - cadre.top}px`)
+  }
+  return (
+    <motion.div
+      variants={tuile}
+      onPointerMove={suivre}
+      className={cn("tuile-lumiere relative overflow-hidden rounded-2xl border border-border bg-card/80 backdrop-blur-sm", className)}
+    >
+      {children}
+    </motion.div>
+  )
+}
+
+/**
+ * Nombre en rouleaux, comme un compteur mécanique : chaque chiffre est une
+ * colonne qui fait un tour complet (0 → 9) avant de ralentir sur sa valeur,
+ * avec un léger flou de vitesse au plus rapide. Transition CSS déclenchée à
+ * l'entrée dans l'écran ; le nombre réel reste lisible par les technologies
+ * d'assistance, et « réduire les animations » pose directement les chiffres.
+ */
+function NombreRouleaux({
+  valeur,
+  delai,
+  className,
+  deuxChiffres = true,
+}: {
+  valeur: number
+  delai: number
+  className?: string
+  /** « 3 » s'écrit « 03 », zéro en fantôme : utile pour aligner les unités d'une colonne. */
+  deuxChiffres?: boolean
+}) {
+  const ref = useRef<HTMLSpanElement>(null)
+  const visible = useInView(ref, { once: true, amount: 0.6 })
+  // Toujours deux colonnes : « 3 » s'écrit « 03 » en fantôme, et les unités restent alignées d'une ligne à l'autre.
+  const chiffres = String(valeur).padStart(deuxChiffres ? 2 : 1, "0").split("").map(Number)
+
+  return (
+    <span ref={ref} className={cn("flex text-5xl font-semibold leading-none tracking-tight tabular-nums", className)}>
+      <span className="sr-only">{valeur}</span>
+      {chiffres.map((chiffre, rang) => (
+        <span
+          key={rang}
+          aria-hidden="true"
+          className={cn("relative h-[1em] overflow-hidden", deuxChiffres && rang === 0 && valeur < 10 ? "text-foreground/15" : "text-foreground")}
+        >
+          {/* Deux tours de 0 à 9 : la colonne s'arrête sur le second, après un tour complet. */}
+          <span
+            className={cn("rouleau flex flex-col", visible && "rouleau-actif")}
+            style={{
+              transform: visible ? `translateY(-${(10 + chiffre) * 5}%)` : "translateY(0%)",
+              transitionDelay: `${delai + rang * 0.15}s`,
+              animationDelay: `${delai + rang * 0.15}s`,
+            }}
+          >
+            {Array.from({ length: 20 }, (_, n) => (
+              <span key={n} className="h-[1em]">{n % 10}</span>
+            ))}
+          </span>
+        </span>
+      ))}
+    </span>
+  )
+}
+
+/**
+ * Ce que je fais, un mot à la fois : le mot sort par le haut en se floutant, le
+ * suivant monte du bas, et la pastille prend la largeur du nouveau mot.
+ * À monter avec `key={langue}` : changer de langue repart du premier.
+ */
+function MotTournant() {
+  const { l } = useLangue()
+  const [index, setIndex] = useState(0)
+  const [largeur, setLargeur] = useState<number | undefined>(undefined)
+  const mesure = useRef<HTMLSpanElement>(null)
+  const action = l(TEXTES_ANIMES[index])
+  // Le sujet tourne avec le mot, dans la pastille. Élision : « J'intègre », pas « Je intègre ».
+  const texte = l({ fr: /^[aeiouéèêàâîôû]/i.test(action) ? `J'${action}` : `Je ${action}`, en: `I ${action}` })
+
+  useEffect(() => {
+    const minuteur = setInterval(() => setIndex((precedent) => (precedent + 1) % TEXTES_ANIMES.length), 2600)
+    return () => clearInterval(minuteur)
+  }, [])
+
+  // La largeur se lit sur un double invisible du mot, avant que la pastille ne s'y ajuste.
+  useLayoutEffect(() => setLargeur(mesure.current?.offsetWidth), [texte])
+
+  return (
+    <>
+      <motion.span
+        animate={{ width: largeur }}
+        transition={{ duration: 0.5, ease: EASE_OUT }}
+        className="relative inline-flex h-[1.75em] items-center overflow-hidden rounded-xl border border-accent/30 bg-accent/15 align-middle font-medium text-foreground"
+      >
+        <span ref={mesure} aria-hidden="true" className="invisible absolute whitespace-nowrap px-3">
+          {texte}
+        </span>
+        <AnimatePresence mode="popLayout" initial={false}>
+          <motion.span
+            key={texte}
+            initial={{ y: "110%", opacity: 0, filter: "blur(6px)" }}
+            animate={{ y: "0%", opacity: 1, filter: "blur(0px)" }}
+            exit={{ y: "-110%", opacity: 0, filter: "blur(6px)" }}
+            transition={{ duration: 0.45, ease: EASE_OUT }}
+            className="whitespace-nowrap px-3"
+          >
+            {texte}
+          </motion.span>
+        </AnimatePresence>
+      </motion.span>
+    </>
+  )
+}
 
 /** L'heure à Paris, rafraîchie chaque minute : le site dit où j'en suis de ma journée. */
 const FORMAT_HEURE = new Intl.DateTimeFormat("fr-FR", {
   timeZone: "Europe/Paris",
   hour: "2-digit",
   minute: "2-digit",
+  second: "2-digit",
   hourCycle: "h23",
 })
 const OPTIONS_DATE: Intl.DateTimeFormatOptions = { timeZone: "Europe/Paris", weekday: "long", day: "numeric", month: "long" }
@@ -46,8 +185,11 @@ const FORMAT_DATE: Record<Langue, Intl.DateTimeFormat> = {
   en: new Intl.DateTimeFormat("en-GB", OPTIONS_DATE),
 }
 
-/** Le récitatif de la première case : la date, l'heure et le lieu, comme au début d'un chapitre. */
-function Recitatif({ className }: { className?: string }) {
+/**
+ * Heure de Paris dans la barre du bas. Composant à part : elle se redessine
+ * chaque seconde, le reste du hero ne bouge pas.
+ */
+function Horloge() {
   const { langue } = useLangue()
   const [maintenant, setMaintenant] = useState(() => new Date())
   useEffect(() => {
@@ -55,9 +197,27 @@ function Recitatif({ className }: { className?: string }) {
     return () => clearInterval(minuteur)
   }, [])
 
+  const [heures, minutes] = FORMAT_HEURE.format(maintenant).split(":")
+
   return (
-    <p className={cn("recitatif papier text-sm font-medium first-letter:uppercase md:text-base", className)}>
-      {FORMAT_DATE[langue].format(maintenant)}, <span className="tabular-nums">{FORMAT_HEURE.format(maintenant)}</span>, France.
+    <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
+      <span aria-hidden="true" className="relative flex size-2">
+        <span className="absolute inline-flex size-full animate-[ping_2.4s_cubic-bezier(0,0,0.2,1)_infinite] rounded-full bg-accent opacity-60 motion-reduce:animate-none" />
+        <span className="relative inline-flex size-2 rounded-full bg-accent" />
+      </span>
+      <span className="font-medium tabular-nums text-foreground">
+        {heures}
+        {/* Les deux-points battent la seconde, comme sur un réveil. */}
+        <span className="animate-pulse motion-reduce:animate-none">:</span>
+        {minutes}
+      </span>
+      <span aria-hidden="true">·</span>
+      <span className="first-letter:uppercase">{FORMAT_DATE[langue].format(maintenant)}</span>
+      <span aria-hidden="true">·</span>
+      <span className="flex items-center gap-1">
+        <MapPin className="size-3.5 text-accent-texte" aria-hidden="true" />
+        France
+      </span>
     </p>
   )
 }
@@ -69,51 +229,27 @@ function salutation(): Bilingue {
 }
 
 /**
- * Ce que dit le personnage : il accueille, puis raconte ce qu'il fait, une
- * phrase à la fois. À monter avec `key={langue}` : changer de langue repart de
- * la première.
+ * Le mot d'accueil, dit par le personnage : une bulle qui apparaît une fois la
+ * tuile posée, avec un léger rebond.
  */
-function Paroles({ className, classeQueue }: { className?: string; classeQueue?: string }) {
+function Bienvenue({ className }: { className?: string }) {
   const { t, l } = useLangue()
   const [bonjour] = useState(salutation)
-  const [index, setIndex] = useState(0)
-  const mouvementReduit = useReducedMotion()
-  const action = l(TEXTES_ANIMES[index])
-  // Élision : « J'intègre », pas « Je intègre ».
-  const phrase = l({ fr: /^[aeiouéèêàâîôû]/i.test(action) ? `J'${action}.` : `Je ${action}.`, en: `I ${action}.` })
-
-  useEffect(() => {
-    if (mouvementReduit) return
-    const minuteur = setInterval(() => setIndex((precedent) => (precedent + 1) % TEXTES_ANIMES.length), 3200)
-    return () => clearInterval(minuteur)
-  }, [mouvementReduit])
-
   return (
-    <motion.div
-      initial={{ opacity: 0, scale: 0.8 }}
-      animate={{ opacity: 1, scale: 1 }}
-      transition={{ duration: 0.35, ease: EASE_OUT, delay: 1.3 }}
-      className={cn("absolute z-10 w-60 text-center leading-snug", className)}
+    <motion.p
+      initial={{ opacity: 0, y: 10, scale: 0.92 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      transition={{ type: "spring", duration: 0.6, bounce: 0.3, delay: 1.1 }}
+      className={cn(
+        "absolute z-10 origin-bottom-left rounded-2xl rounded-bl-sm border border-border bg-background/85 px-4 py-3 text-sm leading-snug text-foreground shadow-lg backdrop-blur-md",
+        className
+      )}
     >
-      {/* Sur un téléphone court, elle recouvrirait le prénom : seule la seconde bulle reste. */}
-      <Bulle className="mr-6 rounded-[50%] px-6 py-4 text-sm max-md:[@media(max-height:44rem)]:hidden md:px-7 md:py-5 md:text-base">
-        {l(bonjour)}{t(" ! Bienvenue sur mon portfolio.", "! Welcome to my portfolio.")}
-      </Bulle>
-      <Bulle queue="bas-gauche" classeQueue={classeQueue} className="-mt-2 ml-4 grid h-22 place-items-center rounded-[50%] px-6 text-base font-bold md:h-24 md:text-lg/snug">
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.span
-            key={phrase}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.18 }}
-            className="text-balance"
-          >
-            {phrase}
-          </motion.span>
-        </AnimatePresence>
-      </Bulle>
-    </motion.div>
+      {t(
+        <><span className="font-semibold text-accent-texte">{l(bonjour)} !</span> Bienvenue sur mon portfolio, bonne visite.</>,
+        <><span className="font-semibold text-accent-texte">{l(bonjour)}!</span> Welcome to my portfolio, enjoy your visit.</>
+      )}
+    </motion.p>
   )
 }
 
@@ -122,9 +258,9 @@ type Etoile = { x: number; y: number; taille: number; duree: string; delai: stri
 /**
  * Les deux cadrages de la scène. Repères en % de l'image : lueur de la
  * lanterne (centre et largeur), étoile filante (point de départ), étoiles.
- * - « carte » : image verticale 1080×1920, sur mobile.
- * - « fond » : image large 2400×1350, sur grand écran, le personnage à
- *   droite.
+ * - « carte » : image verticale 1080×1920, dans une tuile (mobile).
+ * - « fond » : image large 2400×1350, en fond du hero (grand écran), le
+ *   personnage dans le coin haut droit laissé libre par le bento.
  */
 const CADRAGES: Record<"carte" | "fond", { prefixe: string; format: string; lanterne: { x: number; y: number; largeur: number }; filante: { x: number; y: number }; etoiles: Etoile[] }> = {
   carte: {
@@ -149,7 +285,7 @@ const CADRAGES: Record<"carte" | "fond", { prefixe: string; format: string; lant
     prefixe: "fond-",
     // Le cadre est calé à 62 % plutôt qu'au centre : sur les écrans moins larges
     // que le 16:9, c'est surtout la gauche qui est rognée, et le personnage
-    // reste à l'écran au lieu de sortir par la droite.
+    // reste dans la colonne libre au lieu de sortir par la droite.
     format: "aspect-video left-[62%] -translate-x-[62%]",
     lanterne: { x: 70.5, y: 52.4, largeur: 5.5 },
     filante: { x: 90, y: 14 },
@@ -179,117 +315,39 @@ function Plan({ src }: { src: string }) {
   )
 }
 
-type Mouvement = { x: MotionValue<number>; y: MotionValue<number>; defilement: MotionValue<string> }
-
 /**
- * Cadre au format de l'image, agrandi pour couvrir toute la case : les repères
- * en % restent justes. À l'arrivée, il se dévoile en cercle depuis la flamme de
- * la lanterne.
+ * Le personnage assis au bord d'une falaise, une lanterne à côté de lui, façon
+ * fond d'écran minimaliste. Deux plans (ciel, falaise et personnage) glissent à
+ * des vitesses différentes vers le curseur et, en fond du hero, au défilement ;
+ * la lanterne vacille et, la nuit, les étoiles scintillent et une étoile
+ * filante passe de temps en temps. Sous « réduire les animations », la scène
+ * est fixe.
  */
-function Cadre({ cadrage, mouvement, children, className }: { cadrage: keyof typeof CADRAGES; mouvement: Mouvement; children: ReactNode; className?: string }) {
-  const { format, lanterne } = CADRAGES[cadrage]
+function SceneLanterne({
+  cadrage,
+  defilement,
+  children,
+}: {
+  cadrage: keyof typeof CADRAGES
+  defilement?: MotionValue<number>
+  children?: ReactNode
+}) {
+  const { prefixe, format, lanterne, filante, etoiles } = CADRAGES[cadrage]
+  const dossier = `/personnage/lanterne/${prefixe}`
   const mouvementReduit = useReducedMotion()
-  return (
-    <motion.div
-      initial={mouvementReduit ? false : { clipPath: `circle(0% at ${lanterne.x}% ${lanterne.y}%)` }}
-      animate={{ clipPath: `circle(150% at ${lanterne.x}% ${lanterne.y}%)` }}
-      transition={{ duration: 1.4, ease: [0.65, 0, 0.35, 1], delay: 0.1 }}
-      className={cn("absolute top-1/2 min-h-full min-w-full -translate-y-1/2", format, className)}
-    >
-      <motion.div className="absolute inset-0" style={{ y: mouvement.defilement }}>
-        <motion.div className="absolute inset-0 scale-[1.04]" style={{ x: mouvement.x, y: mouvement.y }}>
-          {children}
-        </motion.div>
-      </motion.div>
-    </motion.div>
-  )
-}
-
-/** Le ciel et les collines ; la nuit, des étoiles et parfois une étoile filante. */
-function Ciel({ cadrage, mouvement, className }: { cadrage: keyof typeof CADRAGES; mouvement: Mouvement; className?: string }) {
-  const { prefixe, filante, etoiles } = CADRAGES[cadrage]
-  return (
-    <Cadre cadrage={cadrage} mouvement={mouvement} className={className}>
-      <Plan src={`/personnage/lanterne/${prefixe}ciel`} />
-      <div aria-hidden="true" className="absolute inset-0 hidden dark:block">
-        {etoiles.map((etoile, index) => (
-          <span
-            key={index}
-            className="etoile absolute rounded-full bg-[#f6e9e2]"
-            style={{
-              left: `${etoile.x}%`,
-              top: `${etoile.y}%`,
-              width: etoile.taille,
-              height: etoile.taille,
-              animationDuration: etoile.duree,
-              animationDelay: etoile.delai,
-            }}
-          />
-        ))}
-        <span
-          className="etoile-filante absolute h-px w-16 bg-linear-to-r from-transparent to-[#f6e9e2]"
-          style={{ left: `${filante.x}%`, top: `${filante.y}%` }}
-        />
-      </div>
-    </Cadre>
-  )
-}
-
-/** La falaise, le personnage et sa lanterne, qui passent devant le titre. */
-function PremierPlan({ cadrage, mouvement, children, className }: { cadrage: keyof typeof CADRAGES; mouvement: Mouvement; children: ReactNode; className?: string }) {
-  const { prefixe, lanterne } = CADRAGES[cadrage]
   const { t } = useLangue()
-  return (
-    <Cadre cadrage={cadrage} mouvement={mouvement} className={className}>
-      <div
-        role="img"
-        aria-label={t(
-          "Kimiya, mon personnage, assis au bord d'une falaise à côté d'une lanterne",
-          "Kimiya, my character, sitting on the edge of a cliff next to a lantern"
-        )}
-        className="absolute inset-0"
-      >
-        <Plan src={`/personnage/lanterne/${prefixe}premier-plan`} />
-        {/* Lueur de la lanterne, centrée sur sa flamme, plus discrète de jour. */}
-        <span
-          aria-hidden="true"
-          className="absolute aspect-square -translate-x-1/2 -translate-y-1/2 opacity-50 mix-blend-screen dark:opacity-100"
-          style={{ left: `${lanterne.x}%`, top: `${lanterne.y}%`, width: `${lanterne.largeur}%` }}
-        >
-          <span className="lanterne-lueur absolute inset-0 rounded-full bg-[radial-gradient(circle,rgba(255,196,120,0.55),rgba(255,170,90,0.18)_40%,transparent_70%)]" />
-        </span>
-      </div>
-      {children}
-    </Cadre>
-  )
-}
-
-/** Bas de la première case, taillé en biais : il ouvre la page suivante. */
-const BIAIS = { "--forme": "polygon(0 0, 100% 0, 100% calc(100% - clamp(1.75rem, 5vw, 4.5rem)), 0 100%)" }
-
-/**
- * La première case de la planche : la scène entière, le titre posé sur
- * l'horizon, entre le ciel et la falaise, et le personnage qui parle.
- */
-export function HeroSection() {
-  const { langue, t } = useLangue()
-  const ref = useRef<HTMLElement>(null)
-  const mouvementReduit = useReducedMotion()
-
   const curseurX = useSpring(0, { stiffness: 50, damping: 20 })
   const curseurY = useSpring(0, { stiffness: 50, damping: 20 })
+  const cielX = useTransform(curseurX, (v) => v * -4)
+  const cielY = useTransform(curseurY, (v) => v * -3)
+  const avantX = useTransform(curseurX, (v) => v * 10)
+  const avantY = useTransform(curseurY, (v) => v * 6)
+
   // Au défilement, le ciel descend plus vite que la falaise : il paraît plus loin.
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] })
-  const ciel: Mouvement = {
-    x: useTransform(curseurX, (v) => v * -4),
-    y: useTransform(curseurY, (v) => v * -3),
-    defilement: useTransform(scrollYProgress, [0, 1], ["0%", mouvementReduit ? "0%" : "18%"]),
-  }
-  const falaise: Mouvement = {
-    x: useTransform(curseurX, (v) => v * 10),
-    y: useTransform(curseurY, (v) => v * 6),
-    defilement: useTransform(scrollYProgress, [0, 1], ["0%", mouvementReduit ? "0%" : "6%"]),
-  }
+  const repli = useMotionValue(0)
+  const progression = defilement ?? repli
+  const cielDefile = useTransform(progression, [0, 1], ["0%", mouvementReduit ? "0%" : "22%"])
+  const avantDefile = useTransform(progression, [0, 1], ["0%", mouvementReduit ? "0%" : "8%"])
 
   // Position du curseur dans la fenêtre, ramenée entre -1 et 1.
   useEffect(() => {
@@ -303,52 +361,180 @@ export function HeroSection() {
   }, [mouvementReduit, curseurX, curseurY])
 
   return (
-    <section ref={ref} id="accueil" className="relative md:pt-14">
-      <div className="case h-[min(76svh,38rem)] md:h-[calc(100svh-5.5rem)] md:max-h-[60rem] md:min-h-[38rem]" style={BIAIS as CSSProperties}>
-        <div className="case-interieur inset-[0_0_3px_0]">
-          <Ciel cadrage="carte" mouvement={ciel} className="md:hidden" />
-          <Ciel cadrage="fond" mouvement={ciel} className="hidden md:block" />
+    <div role="img" aria-label={t(
+        "Kimiya, mon personnage, assis au bord d'une falaise à côté d'une lanterne",
+        "Kimiya, my character, sitting on the edge of a cliff next to a lantern"
+      )} className="absolute inset-0 overflow-hidden">
+      {/* Cadre au format de l'image, agrandi pour couvrir tout le conteneur : les repères en % restent justes. */}
+      {/* À l'arrivée, la scène se dévoile en cercle depuis la flamme de la lanterne. */}
+      <motion.div
+        initial={mouvementReduit ? false : { clipPath: `circle(0% at ${lanterne.x}% ${lanterne.y}%)` }}
+        animate={{ clipPath: `circle(150% at ${lanterne.x}% ${lanterne.y}%)` }}
+        transition={{ duration: 1.8, ease: [0.65, 0, 0.35, 1], delay: 0.15 }}
+        className={cn("absolute top-1/2 min-h-full min-w-full -translate-y-1/2", format)}
+      >
+        <motion.div className="absolute inset-0" style={{ y: cielDefile }}>
+          <motion.div className="absolute inset-0 scale-[1.04]" style={{ x: cielX, y: cielY }}>
+            <Plan src={`${dossier}ciel`} />
+            <div aria-hidden="true" className="absolute inset-0 hidden dark:block">
+              {etoiles.map((etoile, index) => (
+                <span
+                  key={index}
+                  className="etoile absolute rounded-full bg-[#F1EEEA]"
+                  style={{
+                    left: `${etoile.x}%`,
+                    top: `${etoile.y}%`,
+                    width: etoile.taille,
+                    height: etoile.taille,
+                    animationDuration: etoile.duree,
+                    animationDelay: etoile.delai,
+                  }}
+                />
+              ))}
+              <span
+                className="etoile-filante absolute h-px w-16 rounded-full bg-linear-to-r from-transparent to-[#F1EEEA]"
+                style={{ left: `${filante.x}%`, top: `${filante.y}%` }}
+              />
+            </div>
+          </motion.div>
+        </motion.div>
+        <motion.div className="absolute inset-0" style={{ y: avantDefile }}>
+          <motion.div className="absolute inset-0 scale-[1.04]" style={{ x: avantX, y: avantY }}>
+            <Plan src={`${dossier}premier-plan`} />
+            {/* Lueur de la lanterne, centrée sur sa flamme, plus discrète de jour. */}
+            <span
+              aria-hidden="true"
+              className="absolute aspect-square -translate-x-1/2 -translate-y-1/2 opacity-50 mix-blend-screen dark:opacity-100"
+              style={{ left: `${lanterne.x}%`, top: `${lanterne.y}%`, width: `${lanterne.largeur}%` }}
+            >
+              <span className="lanterne-lueur absolute inset-0 rounded-full bg-[radial-gradient(circle,rgba(255,196,120,0.55),rgba(255,170,90,0.18)_40%,transparent_70%)]" />
+            </span>
+            {children}
+          </motion.div>
+        </motion.div>
+      </motion.div>
+    </div>
+  )
+}
 
-          <h1 className="absolute left-[4vw] top-19 text-[23.4vw] leading-[0.78] tracking-[-0.04em] text-foreground md:bottom-[46.5%] md:left-[3vw] md:top-auto md:text-[min(21vw,46svh)]">
-            Kimiya
+/**
+ * Fondu du bas, en masque plutôt qu'en dégradé vers `bg-background` : le fond du
+ * hero devient transparent et laisse voir le grain de la page, comme À propos.
+ * Pas de marche visible à la jonction.
+ */
+const FONDU_BAS =
+  "[mask-image:linear-gradient(to_bottom,#000_calc(100%_-_10rem),transparent)] md:[mask-image:linear-gradient(to_bottom,#000_calc(100%_-_18rem),transparent)]"
+
+export function HeroSection() {
+  const navigate = useNavigate()
+  const { langue, t, l } = useLangue()
+  const ref = useRef<HTMLElement>(null)
+  const mouvementReduit = useReducedMotion()
+
+  // En quittant le hero, le bento remonte un peu plus vite que la page et s'efface.
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] })
+  const y = useTransform(scrollYProgress, [0, 1], ["0%", mouvementReduit ? "0%" : "-12%"])
+  const opacite = useTransform(scrollYProgress, [0, 0.8], [1, 0])
+
+  const defilerVers = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" })
+
+  return (
+    <section ref={ref} id="accueil" className="relative flex min-h-[100svh] flex-col overflow-hidden">
+      {/* Mobile : trame de grille discrète. Grand écran : la scène du personnage en fond, en parallaxe. */}
+      <div aria-hidden="true" className={cn("fond-grille pointer-events-none absolute inset-0 md:hidden", FONDU_BAS)} />
+      <div className={cn("absolute inset-0 hidden md:block", FONDU_BAS)}>
+        <SceneLanterne cadrage="fond" defilement={scrollYProgress}>
+          {/* Tête du personnage vers (74 % ; 41 %). La bulle se pose en haut à gauche, du côté de son regard,
+              et son coin pointu en bas à droite désigne la tête. */}
+          <Bienvenue className="bottom-[60%] right-[26.5%] w-56 origin-bottom-right rounded-bl-2xl rounded-br-sm" />
+        </SceneLanterne>
+      </div>
+
+      {/* Voile à gauche sur grand écran : le texte reste lisible sur le ciel, la scène garde sa droite. */}
+      <div
+        aria-hidden="true"
+        className={cn("pointer-events-none absolute inset-0 hidden bg-linear-to-r from-background/75 via-background/30 to-transparent md:block", FONDU_BAS)}
+      />
+
+      <motion.div
+        style={{ y, opacity: opacite }}
+        variants={grille}
+        initial="hidden"
+        animate="visible"
+        className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center gap-10 px-6 pt-28 pb-10 lg:px-12 md:pt-32 md:pb-24"
+      >
+        {/* Présentation, posée directement sur la scène, sans carte, à gauche ; la barre suit juste en dessous. */}
+        <motion.div variants={tuile} className="max-w-xl">
+          <p className="font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">{t("Informaticien polyvalent", "IT generalist")}</p>
+          <h1 className="mt-3 text-6xl font-semibold leading-[0.9] tracking-[-0.05em] md:text-7xl lg:text-8xl">
+            <LettresMontantes texte="Kimiya" delai={0.2} className="text-accent-texte" />
           </h1>
+          <p className="mt-5 text-base tracking-tight text-muted-foreground md:text-xl">
+            <MotTournant key={langue} />
+          </p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            {/* `px-4` : la flèche, enveloppée, n'est plus l'enfant direct que `has-[>svg]` attend. */}
+            <Button onClick={() => defilerVers("projets")} size="lg" className="px-4">
+              {t("Voir mes projets", "See my projects")}
+              <span aria-hidden="true" className="fleche-relais">
+                <ArrowRight />
+                <ArrowRight />
+              </span>
+            </Button>
+            <Button variant="outline" size="lg" onClick={() => navigate("/cv")}>
+              <FileText />
+              {t("Voir CV", "View resume")}
+            </Button>
+          </div>
+        </motion.div>
 
-          <PremierPlan cadrage="carte" mouvement={falaise} className="md:hidden">
-            <Paroles key={langue} className="bottom-[45%] right-[calc((100%-100vw)/2+0.5rem)] w-52" />
-          </PremierPlan>
-          <PremierPlan cadrage="fond" mouvement={falaise} className="hidden md:block">
-            {/* Le cadre déborde de l'écran quand celui-ci est moins large que le 16:9 : la bulle rentre d'autant. */}
-            <Paroles key={langue} className="bottom-[63.5%] right-[max(6%,calc((100%-100vw)*0.38+1.25rem))] w-72" classeQueue="md:max-lg:left-auto md:max-lg:right-10 md:max-lg:-scale-x-100" />
-          </PremierPlan>
+        {/* Mobile : la scène dans sa tuile, entre la présentation et la barre. */}
+        <Tuile className="aspect-[4/5] md:hidden">
+          <SceneLanterne cadrage="carte" />
+          <Bienvenue className="left-4 top-4 max-w-[80%]" />
+        </Tuile>
 
-          <Recitatif className="absolute left-[4vw] top-5 md:left-[3.7vw] md:top-10" />
-        </div>
-      </div>
+        {/* Sous la présentation, sans carte : trois repères, puis l'heure et le
+            projet phare sur une ligne. Limité à la colonne de gauche pour laisser
+            le personnage dégagé. */}
+        <motion.div variants={tuile} className="max-w-xl border-t border-border/60 pt-6">
+          <dl className="flex flex-wrap gap-x-10 gap-y-5">
+            {REPERES.map(({ valeur, libelle }, index) => (
+              <div key={libelle.fr} className="flex flex-col">
+                <dt className="order-2 mt-1.5 text-xs text-muted-foreground">{l(libelle)}</dt>
+                <dd className="order-1">
+                  <NombreRouleaux valeur={valeur} delai={0.6 + index * 0.15} deuxChiffres={false} className="text-4xl" />
+                </dd>
+              </div>
+            ))}
+          </dl>
 
-      {/* Sous l'horizon sur grand écran, sous la case sur mobile. */}
-      <div className="planche relative pt-6 md:absolute md:inset-x-0 md:top-[60%] md:mx-0 md:max-w-none md:pl-[3.7vw] md:pt-0">
-        <p className="text-2xl font-bold md:text-3xl">{t("Informaticien polyvalent", "IT generalist")}</p>
-        <p className="mt-2 text-lg font-medium">
-          {t(
-            `24 ans, 13 ans de code, ${projects.length} projets réalisés.`,
-            `24 years old, 13 years of coding, ${projects.length} projects built.`
-          )}
-        </p>
-        <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-4">
-          <Button size="lg" onClick={() => document.getElementById("projets")?.scrollIntoView({ behavior: mouvementReduit ? "auto" : "smooth" })}>
-            {t("Voir mes projets", "See my projects")}
-          </Button>
-          <Button asChild variant="outline" size="lg">
-            <Link to="/cv">{t("Voir mon CV", "View my resume")}</Link>
-          </Button>
-        </div>
-        <p className="mt-6 text-base font-medium">
-          {t("Projet phare : ", "Featured project: ")}
-          <Link to={`/projets/${PROJET_PHARE.slug}`} className="lien font-bold">
-            {PROJET_PHARE.title}
-          </Link>
-        </p>
-      </div>
+          <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3 text-sm text-muted-foreground">
+            <Horloge />
+            {/* Projet phare : mène droit à son étude de cas */}
+            {PROJET_PHARE && (
+              <button
+                type="button"
+                onClick={() => navigate(`/projets/${PROJET_PHARE.slug}`)}
+                className="group flex items-center gap-2 rounded-full border border-border/60 bg-card/50 py-1 pl-1 pr-3 backdrop-blur-md transition-colors hover:border-accent/50 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                {PROJET_PHARE.image_url && (
+                  <img src={PROJET_PHARE.image_url} alt="" className="size-6 rounded-full object-cover" />
+                )}
+                <span>
+                  {t("Projet phare : ", "Featured project: ")}<span className="font-medium text-foreground">{PROJET_PHARE.title}</span>
+                </span>
+                <ArrowUpRight
+                  className="size-3.5 transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                  aria-hidden="true"
+                />
+              </button>
+            )}
+          </div>
+        </motion.div>
+      </motion.div>
+
+      <ScrollIndicator />
     </section>
   )
 }

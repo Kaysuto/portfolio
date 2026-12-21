@@ -1,7 +1,12 @@
 import { useState } from "react"
+import { motion } from "framer-motion"
+import { ArrowRight } from "lucide-react"
+import { GithubLogo as Github } from "@phosphor-icons/react"
 import { ProjectCards } from "@/components/ProjectCards"
+import { Button } from "@/components/ui/button"
 import { GitHubModal } from "@/components/ui/GitHubModal"
 import { SectionHeading } from "@/components/ui/SectionHeading"
+import { fadeInUp, staggerContainer, VIEWPORT } from "@/lib/animations"
 import { useLangue } from "@/lib/langue"
 
 export function ProjectsSection() {
@@ -9,22 +14,43 @@ export function ProjectsSection() {
   const { t } = useLangue()
 
   return (
-    <section id="projets" className="planche py-14 md:py-20">
-      <SectionHeading
-        title={t("Mes projets", "My projects")}
-        lead={t(
-          "Des sites, des apps, des bots et des outils open source, que je conçois, héberge et maintiens moi-même.",
-          "Websites, apps, bots and open source tools that I design, host and maintain myself."
-        )}
-      />
-      <ProjectCards />
-      <p className="mt-8 text-lg">
-        {t("Le reste de mon code est sur ", "The rest of my code is on ")}
-        <button type="button" onClick={() => setAfficherModale(true)} className="lien font-bold">
-          GitHub
-        </button>
-        .
-      </p>
+    <section id="projets" className="py-10 lg:py-14 px-6 lg:px-12 relative overflow-hidden">
+      <motion.div
+        className="max-w-6xl mx-auto relative z-10"
+        initial="hidden"
+        whileInView="visible"
+        viewport={VIEWPORT}
+        variants={staggerContainer}
+      >
+        <SectionHeading
+          title={t(<>Mes <span className="text-accent-texte">Projets</span></>, <>My <span className="text-accent-texte">Projects</span></>)}
+          lead={t(
+            "Des sites, des apps, des bots et des outils open source, que je conçois, héberge et maintiens moi-même.",
+            "Websites, apps, bots and open source tools that I design, host and maintain myself."
+          )}
+        />
+
+        {/* La grille porte sa propre cascade. */}
+        <div className="py-8 border-t border-border/60">
+          <ProjectCards />
+        </div>
+
+        <motion.div
+          variants={fadeInUp}
+          className="pt-8 border-t border-border/60 flex items-center justify-center gap-4"
+        >
+          <Button
+            variant="outline"
+            size="lg"
+            onClick={() => setAfficherModale(true)}
+            className="group gap-3"
+          >
+            <Github className="size-5 text-accent-texte" aria-hidden="true" />
+            {t("Voir tous mes projets", "See all my projects")}
+            <ArrowRight className="size-4 group-hover:translate-x-0.5 transition-transform" />
+          </Button>
+        </motion.div>
+      </motion.div>
 
       <GitHubModal isOpen={afficherModale} onClose={() => setAfficherModale(false)} />
     </section>

@@ -61,7 +61,7 @@ function Pochette({ piste }: { piste: Piste }) {
         alt=""
         aria-hidden="true"
         onError={() => setPisteEnEchec(piste.id)}
-        className="size-14 shrink-0 border-2 border-foreground object-cover"
+        className="size-12 shrink-0 rounded-md object-cover border border-border"
       />
     )
   }
@@ -69,7 +69,7 @@ function Pochette({ piste }: { piste: Piste }) {
   return (
     <span
       aria-hidden="true"
-      className="font-display grid size-14 shrink-0 place-items-center border-2 border-foreground bg-secondary text-xl"
+      className="grid size-12 shrink-0 place-items-center rounded-md border border-border bg-input/30 font-display text-lg font-semibold text-accent-texte"
     >
       {piste.titre.trim().charAt(0).toUpperCase()}
     </span>
@@ -93,8 +93,9 @@ function decouperEnMots(ligne: LigneParole | undefined): string[] {
 }
 
 /**
- * La platine : une petite case en bas à gauche, au même trait que le reste du
- * site. Repliée, elle tient en un bouton ; dépliée, elle
+ * La platine : un îlot flottant en bas à gauche, du même vocabulaire que la
+ * barre de navigation et le pied de page (`surface-flottante`, coins arrondis,
+ * filet d'accent sur l'arête). Replié, il tient en une ligne ; déplié, il
  * ouvre pochette, molette de lecture, volume et sommaire des pistes.
  *
  * Le composant est monté par `Layout`, au-dessus des routes : c'est ce qui
@@ -465,35 +466,34 @@ function Platine() {
 
   return (
     <div
-      className="fixed right-4 z-30 md:bottom-5! md:left-4 md:right-auto"
-      style={{ bottom: "calc(env(safe-area-inset-bottom, 0px) + 5rem)" }}
+      className="fixed left-3 md:left-4 md:!bottom-5 z-30"
+      style={{ bottom: "calc(env(safe-area-inset-bottom, 0px) + 5.75rem)" }}
     >
       {/*
         Le panneau complet (pochette, paroles, réglages, liste) est une carte
-        posée au-dessus du bouton : il s'ouvre depuis lui, sans qu'il change de
-        taille. En bas à gauche sur grand écran ; à droite sur mobile, où la
-        gauche porte les textes et les boutons.
+        posée au-dessus de la pastille : il s'ouvre depuis elle, coin bas
+        gauche, sans que la pastille change de taille.
       */}
       <AnimatePresence initial={false}>
         {ouvert && (
           <motion.div
             key="panneau"
             id="lecteur-panneau"
-            initial={mouvementReduit ? { opacity: 0 } : { opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={mouvementReduit ? { opacity: 0 } : { opacity: 0, y: 8 }}
+            initial={mouvementReduit ? { opacity: 0 } : { opacity: 0, y: 8, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={mouvementReduit ? { opacity: 0 } : { opacity: 0, y: 8, scale: 0.97 }}
             transition={{ duration: 0.2, ease: EASE_OUT }}
-            className="absolute bottom-full right-0 mb-2 md:left-0 md:right-auto w-[min(19rem,calc(100vw-1.5rem))] overflow-hidden border-[2.5px] border-foreground bg-popover text-popover-foreground"
+            className="absolute bottom-full left-0 mb-2 w-[min(19rem,calc(100vw-1.5rem))] origin-bottom-left overflow-hidden rounded-2xl surface-flottante"
           >
               <div className="max-h-[calc(100dvh-12rem)] overflow-y-auto overscroll-contain p-4">
                 <div className="flex items-center gap-3">
                   <Pochette piste={piste} />
                   <div className="min-w-0">
-                    <p className="truncate text-lg/tight font-bold">
+                    <p className="truncate text-sm font-medium text-foreground tracking-tight">
                       {piste.titre}
                     </p>
                     {(erreur || enAttente || piste.artiste) && (
-                      <p className="mt-0.5 truncate text-base/tight text-muted-foreground">
+                      <p className="truncate font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
                         {erreur
                           ? t("Piste indisponible", "Track unavailable")
                           : enAttente
@@ -515,7 +515,7 @@ function Platine() {
                   du site inaudible.
                 */}
                 {paroles.lignes.length > 0 && (
-                  <div className="mt-4 border-t-2 border-foreground pt-3" aria-live="off">
+                  <div className="mt-4 border-t border-border/60 pt-3" aria-live="off">
                     {paroles.synchronise ? (
                       <div
                         ref={refListeParoles}
@@ -537,12 +537,12 @@ function Platine() {
                                 }}
                                 aria-current={enCours ? "true" : undefined}
                                 className={cn(
-                                  "block w-full px-1.5 py-1 text-left text-base/snug transition-colors duration-300 hover:bg-muted",
+                                  "block w-full rounded-md px-1.5 py-1 text-left text-sm leading-snug transition-[color,opacity] duration-300 hover:bg-muted/60",
                                   enCours
-                                    ? "font-bold"
+                                    ? "font-semibold"
                                     : rang < rangParole
-                                      ? "text-muted-foreground"
-                                      : "text-muted-foreground hover:text-foreground"
+                                      ? "text-muted-foreground/70"
+                                      : "text-muted-foreground/45 hover:text-muted-foreground"
                                 )}
                               >
                                 {enCours ? (
@@ -573,14 +573,14 @@ function Platine() {
                         évite de laisser croire que la synchronisation est en panne.
                       */
                       <>
-                        <p className="mb-1.5 text-sm font-medium text-muted-foreground">
+                        <p className="mb-1.5 font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground/70">
                           {t("Paroles non synchronisées", "Unsynced lyrics")}
                         </p>
                         <div className="max-h-24 overflow-y-auto pr-1">
                           {paroles.lignes.map((ligne, rang) => (
                             <p
                               key={`${rang}-${ligne.texte}`}
-                              className="text-sm/relaxed text-muted-foreground"
+                              className="text-[11px] leading-relaxed text-muted-foreground"
                             >
                               {ligne.texte}
                             </p>
@@ -592,7 +592,7 @@ function Platine() {
                 )}
 
                 <div className="mt-4 flex items-center gap-2">
-                  <span className="text-sm tabular-nums text-muted-foreground">
+                  <span className="font-mono text-[10px] text-muted-foreground tabular-nums">
                     {formaterTemps(temps)}
                   </span>
                   <input
@@ -605,7 +605,7 @@ function Platine() {
                     aria-label={t("Position dans la piste", "Track position")}
                     className="h-5 flex-1 accent-accent cursor-pointer"
                   />
-                  <span className="text-sm tabular-nums text-muted-foreground">
+                  <span className="font-mono text-[10px] text-muted-foreground tabular-nums">
                     {formaterTemps(duree)}
                   </span>
                 </div>
@@ -615,7 +615,7 @@ function Platine() {
                     type="button"
                     onClick={() => allerA(-1)}
                     aria-label={t("Piste précédente", "Previous track")}
-                    className="grid size-10 shrink-0 place-items-center hover:bg-muted"
+                    className="grid size-9 md:size-8 place-items-center rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
                   >
                     <SkipBack className="size-4" aria-hidden="true" />
                   </button>
@@ -625,7 +625,7 @@ function Platine() {
                     aria-label={enLecture ? t("Mettre en pause", "Pause") : t("Lire", "Play")}
                     aria-pressed={enLecture}
                     aria-busy={enAttente}
-                    className="grid size-11 shrink-0 place-items-center bg-accent text-accent-foreground"
+                    className="grid size-9 place-items-center rounded-full bg-accent text-accent-foreground hover:bg-accent/90 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
                   >
                     {enAttente ? (
                       <Chargeur />
@@ -639,7 +639,7 @@ function Platine() {
                     type="button"
                     onClick={() => allerA(1)}
                     aria-label={t("Piste suivante", "Next track")}
-                    className="grid size-10 shrink-0 place-items-center hover:bg-muted"
+                    className="grid size-9 md:size-8 place-items-center rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
                   >
                     <SkipForward className="size-4" aria-hidden="true" />
                   </button>
@@ -649,7 +649,7 @@ function Platine() {
                     onClick={() => setMuet((precedent) => !precedent)}
                     aria-label={muet ? t("Rétablir le son", "Unmute") : t("Couper le son", "Mute")}
                     aria-pressed={muet}
-                    className="ml-2 grid size-10 shrink-0 place-items-center hover:bg-muted"
+                    className="ml-2 grid size-9 md:size-8 place-items-center rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
                   >
                     {muet ? (
                       <VolumeX className="size-4" aria-hidden="true" />
@@ -673,7 +673,7 @@ function Platine() {
                 </div>
 
                 {PLAYLIST.length > 1 && (
-                  <ul className="mt-4 border-t-2 border-foreground pt-2">
+                  <ul className="mt-4 border-t border-border/60 pt-2">
                     {PLAYLIST.map((autre, rang) => (
                       <li key={autre.id}>
                         <button
@@ -681,13 +681,17 @@ function Platine() {
                           onClick={() => choisirPiste(rang)}
                           aria-current={rang === index ? "true" : undefined}
                           className={cn(
-                            "flex w-full px-2 py-1.5 text-left",
+                            "flex w-full items-baseline gap-2 rounded-md px-2 py-1.5 text-left transition-colors",
                             rang === index
-                              ? "bg-accent font-bold text-accent-foreground"
-                              : "hover:bg-muted"
+                              ? "text-accent-texte"
+                              : "text-muted-foreground hover:text-foreground hover:bg-muted"
                           )}
                         >
-                          <span className="truncate text-base">{autre.titre}</span>
+                          <span
+                            aria-hidden="true"
+                            className={cn("size-1.5 shrink-0 self-center rounded-full", rang === index ? "bg-accent" : "bg-border")}
+                          />
+                          <span className="truncate text-xs">{autre.titre}</span>
                         </button>
                       </li>
                     ))}
@@ -699,7 +703,7 @@ function Platine() {
       </AnimatePresence>
 
       {/*
-        Fermé, le lecteur n'est qu'un bouton : une note de musique, qui
+        Fermé, le lecteur n'est qu'un bouton rond : une note de musique, qui
         devient un petit égaliseur pendant la lecture. Il ouvre le panneau,
         où se trouvent lecture, réglages et liste des pistes.
       */}
@@ -710,16 +714,17 @@ function Platine() {
         aria-expanded={ouvert}
         aria-controls="lecteur-panneau"
         title={piste.artiste ? `${piste.titre} — ${piste.artiste}` : piste.titre}
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
+        initial={{ opacity: 0, scale: 0.9 }}
+        animate={{ opacity: 1, scale: 1 }}
+        whileTap={mouvementReduit ? undefined : { scale: 0.94 }}
         transition={{ duration: mouvementReduit ? 0 : 0.3, ease: EASE_OUT, delay: 0.2 }}
         className={cn(
-          "grid size-11 place-items-center border-2 border-foreground",
-          enLecture || ouvert ? "bg-accent text-accent-foreground" : "bg-background hover:bg-accent hover:text-accent-foreground"
+          "grid size-11 place-items-center rounded-full surface-flottante transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
+          enLecture || ouvert ? "text-accent-texte" : "text-muted-foreground hover:text-foreground"
         )}
       >
         {enLecture ? (
-          <canvas ref={refCanvas} aria-hidden="true" className="h-4 w-5 text-accent-foreground" />
+          <canvas ref={refCanvas} aria-hidden="true" className="h-4 w-5 text-accent-texte" />
         ) : (
           <Music2 className="size-[18px]" aria-hidden="true" />
         )}

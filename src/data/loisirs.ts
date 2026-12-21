@@ -2,8 +2,9 @@ import type { Bilingue } from "@/lib/langue"
 
 export type Loisir = {
   nom: string
+  /** Logo de `public/icons/marques`, utilisé si aucune `iconUrl` n'est fournie. */
   slug: string
-  iconUrl: string
+  iconUrl?: string
   /** Logo noir : blanchi en thème sombre. */
   sombre?: boolean
   /** Icône illustrée (jaquette Steam) : elle remplit toute la pastille au lieu d'y tenir en petit. */
@@ -196,7 +197,6 @@ export const JEUX: { texte: Bilingue; steam: Loisir; liste: Loisir[] } = {
   steam: {
     nom: "Steam",
     slug: "steam",
-    iconUrl: `${ICONES}/steam.svg`,
     sombre: true,
     url: "https://steamcommunity.com/id/Kaysuto/",
     detail: { fr: "Mon profil", en: "My profile" },
@@ -218,7 +218,6 @@ export const JEUX: { texte: Bilingue; steam: Loisir; liste: Loisir[] } = {
     {
       nom: "osu!lazer",
       slug: "osu",
-      iconUrl: `${ICONES}/osu.svg`,
       url: "https://osu.ppy.sh",
       detail: { fr: "Jeu de rythme · ppy, open source", en: "Rhythm game · ppy, open source" },
       description: {
