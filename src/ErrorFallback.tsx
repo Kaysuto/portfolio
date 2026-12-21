@@ -3,7 +3,7 @@ import { Button } from "./components/ui/button";
 import type { FallbackProps } from "react-error-boundary";
 import { useLangue } from "./lib/langue";
 
-import { AlertTriangleIcon } from "lucide-react";
+import { AlertTriangleIcon, RefreshCwIcon } from "lucide-react";
 
 export const ErrorFallback = ({ error, resetErrorBoundary }: FallbackProps) => {
   const { t } = useLangue();
@@ -26,9 +26,9 @@ export const ErrorFallback = ({ error, resetErrorBoundary }: FallbackProps) => {
           </AlertDescription>
         </Alert>
 
-        <div className="border-2 border-foreground p-4 mb-6">
-          <h3 className="text-base mb-2">{t("Détails de l'erreur :", "Error details:")}</h3>
-          <pre className="text-sm text-destructive bg-muted p-3 overflow-auto max-h-32">
+        <div className="bg-card border rounded-lg p-4 mb-6">
+          <h3 className="font-semibold text-base text-muted-foreground mb-2">{t("Détails de l'erreur :", "Error details:")}</h3>
+          <pre className="text-sm text-destructive bg-muted/50 p-3 rounded border overflow-auto max-h-32">
             {error instanceof Error ? error.message : String(error)}
           </pre>
         </div>
@@ -38,6 +38,7 @@ export const ErrorFallback = ({ error, resetErrorBoundary }: FallbackProps) => {
           className="w-full"
           variant="outline"
         >
+          <RefreshCwIcon />
           {t("Réessayer", "Try again")}
         </Button>
       </div>

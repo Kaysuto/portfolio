@@ -62,7 +62,7 @@ export const projects: Project[] = [
     type: { fr: 'Desktop', en: 'Desktop' },
     github_url: 'https://github.com/theclovergames/clover-launcher',
     download_url: 'https://clovergames.fr/launcher',
-    plateformes: 'Windows, macOS, Linux',
+    plateformes: 'Windows · macOS · Linux',
     galerie: [
       { src: '/projects/clover-launcher/instances.webp', alt: { fr: "Instances : une vignette par version, Vanilla ou moddée", en: "Instances: one tile per version, Vanilla or modded" } },
       { src: '/projects/clover-launcher/mods.webp', alt: { fr: "Mods d'une instance, chacun activable d'un clic", en: "An instance's mods, each toggled with one click" } },

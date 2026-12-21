@@ -23,7 +23,7 @@ export function YouTubeFooterModal({ isOpen, onClose }: SocialModalProps) {
     <ExternalLinkModal
       isOpen={isOpen}
       onClose={onClose}
-      icon={<Youtube className="size-8" />}
+      icon={<Youtube className="size-6 text-accent-texte" />}
       title="YouTube"
       subtitle={t("Mes vidéos et projets en images", "My videos and projects on screen")}
       url={URL_YOUTUBE}
@@ -37,7 +37,7 @@ export function TwitchFooterModal({ isOpen, onClose }: SocialModalProps) {
     <ExternalLinkModal
       isOpen={isOpen}
       onClose={onClose}
-      icon={<Twitch className="size-8" />}
+      icon={<Twitch className="size-6 text-accent-texte" />}
       title="Twitch"
       subtitle={t("Mes streams en direct", "My live streams")}
       url={URL_TWITCH}

@@ -1,39 +1,57 @@
 import { useRef, useState, type KeyboardEvent } from "react"
 import { AnimatePresence, motion } from "framer-motion"
-import { Check, Copy } from "lucide-react"
+import { Check, Copy, ArrowUpRight, Gamepad2, Tv, Wallet, type LucideIcon } from "lucide-react"
 import { toast } from "sonner"
-import { Button } from "@/components/ui/button"
 import { TechModal } from "@/components/ui/TechModal"
 import { ExternalLinkModal } from "@/components/ui/ExternalLinkModal"
 import { SectionHeading } from "@/components/ui/SectionHeading"
+import { EASE_OUT, fadeInUp, staggerContainer, VIEWPORT } from "@/lib/animations"
 import { ANIMES, JEUX, CRYPTO, type Anime, type Loisir, type Parrainage } from "@/data/loisirs"
 import { RangeeAffiches } from "@/components/ui/AfficheAnime"
 import { Fiche, type ElementFiche } from "@/components/ui/Fiche"
 import { useLangue, type Bilingue } from "@/lib/langue"
 import { cn } from "@/lib/utils"
 
-const ONGLETS: { id: "animes" | "jeux" | "crypto"; nom: Bilingue }[] = [
-  { id: "animes", nom: { fr: "Animés", en: "Anime" } },
-  { id: "jeux", nom: { fr: "Jeux vidéo", en: "Video games" } },
-  { id: "crypto", nom: { fr: "Crypto", en: "Crypto" } },
+const icone = (loisir: Loisir) => loisir.iconUrl || `/icons/marques/${loisir.slug}.svg`
+
+const ONGLETS: { id: "animes" | "jeux" | "crypto"; nom: Bilingue; icone: LucideIcon }[] = [
+  { id: "animes", nom: { fr: "Animés", en: "Anime" }, icone: Tv },
+  { id: "jeux", nom: { fr: "Jeux vidéo", en: "Video games" }, icone: Gamepad2 },
+  { id: "crypto", nom: { fr: "Crypto", en: "Crypto" }, icone: Wallet },
 ]
 
-/** Un jeu de la liste : sa ligne entière ouvre sa fiche. */
-function LigneJeu({ jeu, onClic }: { jeu: Loisir; onClic: () => void }) {
+/** Carte d'un jeu ou d'un service : cliquable seulement si elle a un site à ouvrir. */
+function CarteLoisir({ loisir, onClic }: { loisir: Loisir; onClic: (loisir: Loisir) => void }) {
   const { l } = useLangue()
   return (
-    <li className="border-t-2 border-foreground">
-      <button type="button" onClick={onClic} aria-haspopup="dialog" className="group flex w-full gap-4 py-5 text-left">
-        <img
-          src={jeu.iconUrl}
-          alt=""
-          loading="lazy"
-          className={cn("size-12 shrink-0", jeu.vignette ? "object-cover" : "object-contain p-1", jeu.sombre && "dark:brightness-0 dark:invert")}
-        />
+    <li>
+      <button
+        type="button"
+        onClick={() => onClic(loisir)}
+        className="group flex h-full w-full gap-4 rounded-xl border border-border bg-card p-4 text-left transition-[border-color,scale] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:border-accent/50 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        <span className="grid size-11 shrink-0 place-items-center overflow-hidden rounded-lg bg-muted ring-1 ring-foreground/5">
+          <img
+            src={icone(loisir)}
+            alt=""
+            aria-hidden="true"
+            loading="lazy"
+            className={cn(
+              loisir.vignette ? "size-full object-cover" : "size-6 rounded object-contain",
+              loisir.sombre && "dark:brightness-0 dark:invert"
+            )}
+          />
+        </span>
         <span className="min-w-0">
-          <span className="text-xl font-bold decoration-accent decoration-4 underline-offset-4 group-hover:underline">{jeu.nom}</span>
-          <span className="block font-medium">{l(jeu.detail)}</span>
-          <span className="mt-1.5 block text-base/relaxed text-muted-foreground text-pretty">{l(jeu.description)}</span>
+          <span className="flex items-baseline gap-2">
+            <span className="font-semibold text-foreground">{loisir.nom}</span>
+            <ArrowUpRight
+              aria-hidden="true"
+              className="size-3.5 shrink-0 text-muted-foreground transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent-texte"
+            />
+          </span>
+          <span className="mt-0.5 block font-mono text-xs text-accent-texte">{l(loisir.detail)}</span>
+          <span className="mt-2 block text-sm/relaxed text-muted-foreground text-pretty">{l(loisir.description)}</span>
         </span>
       </button>
     </li>
@@ -56,25 +74,37 @@ function CarteParrainage({ parrainage, onOuvrir }: { parrainage: Parrainage; onO
   }
 
   return (
-    // Le bord pointillé dit « coupon à découper » : c'est un code de réduction.
-    <div className="papier flex flex-col gap-3 border-[2.5px] border-dashed border-[#281a2b] p-5 md:p-6">
-      <div className="flex items-start gap-3">
-        <img src={parrainage.iconUrl} alt="" loading="lazy" className="size-10 shrink-0 object-contain" />
-        <span className="min-w-0 flex-1">
-          <span className="block text-xl font-bold">{parrainage.nom}</span>
-          <span className="block font-medium">{l(parrainage.detail)}</span>
+    <div className="flex flex-col gap-3 rounded-xl border border-dashed border-accent/40 bg-card p-5">
+      <div className="flex items-center gap-3">
+        <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-muted ring-1 ring-foreground/5">
+          <img src={parrainage.iconUrl} alt="" aria-hidden="true" loading="lazy" className="size-6 rounded object-contain" />
         </span>
-        <span className="bg-foreground px-2 py-0.5 text-sm font-bold text-background">{t("Publicité", "Ad")}</span>
+        <span className="min-w-0">
+          <span className="block font-semibold text-foreground">{parrainage.nom}</span>
+          <span className="mt-0.5 block font-mono text-xs text-accent-texte">{l(parrainage.detail)}</span>
+        </span>
+        <span className="ml-auto rounded-full border border-border px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.15em] text-muted-foreground">
+          {t("Publicité", "Ad")}
+        </span>
       </div>
-      <p className="text-base/relaxed text-pretty">{l(parrainage.pourquoi)}</p>
-      <p className="text-base/relaxed font-bold text-pretty">{l(parrainage.avantage)}</p>
-      <div className="mt-2 flex flex-wrap items-center gap-x-6 gap-y-3">
-        <Button onClick={copier} aria-label={t(`Copier le code ${parrainage.code}`, `Copy code ${parrainage.code}`)} className="tracking-wider">
+      <p className="text-sm/relaxed text-muted-foreground text-pretty">{l(parrainage.pourquoi)}</p>
+      <p className="text-sm/relaxed text-foreground text-pretty">{l(parrainage.avantage)}</p>
+      <div className="mt-auto flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          onClick={copier}
+          aria-label={t(`Copier le code ${parrainage.code}`, `Copy code ${parrainage.code}`)}
+          className="flex h-9 items-center gap-2 rounded-md border border-border bg-background px-3 font-mono text-sm text-foreground transition-[background-color,scale] duration-150 hover:bg-muted active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
           {parrainage.code}
-          {copie ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
-        </Button>
+          {copie ? <Check className="size-4 text-success" aria-hidden="true" /> : <Copy className="size-4" aria-hidden="true" />}
+        </button>
         {parrainage.url && (
-          <button type="button" onClick={() => onOuvrir(parrainage)} className="lien font-bold">
+          <button
+            type="button"
+            onClick={() => onOuvrir(parrainage)}
+            className="lien-souligne text-sm text-muted-foreground transition-colors hover:text-foreground"
+          >
             {t("Ouvrir le lien", "Open the link")}
           </button>
         )}
@@ -96,7 +126,7 @@ export function LoisirsSection() {
   const depuisAnime = (anime: Anime): ElementFiche => ({
     cle: `anime-${anime.idAnilist}`,
     nom: anime.nom,
-    visuel: <img src={anime.affiche} alt="" width={320} height={453} className="aspect-[2/3] w-20 shrink-0 border-2 border-foreground object-cover" />,
+    visuel: <img src={anime.affiche} alt="" width={320} height={453} className="aspect-[2/3] w-16 shrink-0 rounded-md object-cover ring-1 ring-foreground/10" />,
     fond: anime.affiche,
     details: [
       anime.annee,
@@ -113,15 +143,15 @@ export function LoisirsSection() {
     cle: `jeu-${jeu.slug}`,
     nom: jeu.nom,
     visuel: (
-      <span className="grid size-20 shrink-0 place-items-center overflow-hidden border-2 border-foreground bg-card">
+      <span className="grid size-16 shrink-0 place-items-center overflow-hidden rounded-xl bg-muted ring-1 ring-foreground/10">
         <img
-          src={jeu.iconUrl}
+          src={icone(jeu)}
           alt=""
-          className={cn(jeu.vignette ? "size-full object-cover" : "size-12 object-contain", jeu.sombre && "dark:brightness-0 dark:invert")}
+          className={cn(jeu.vignette ? "size-full object-cover" : "size-9 object-contain", jeu.sombre && "dark:brightness-0 dark:invert")}
         />
       </span>
     ),
-    fond: jeu.iconUrl,
+    fond: icone(jeu),
     details: l(jeu.detail),
     texte: l(jeu.description),
     trailer: jeu.trailer,
@@ -147,123 +177,164 @@ export function LoisirsSection() {
   }
 
   return (
-    <section id="loisirs" className="py-14 md:py-20">
-      <div className="planche">
+    <section id="loisirs" className="py-10 lg:py-14 px-6 lg:px-12 relative">
+      <motion.div
+        className="max-w-6xl mx-auto relative z-10"
+        initial="hidden"
+        whileInView="visible"
+        viewport={VIEWPORT}
+        variants={staggerContainer}
+      >
         <SectionHeading
-          title={t("Hors du code", "Off the clock")}
+          title={t(<>Hors du <span className="text-accent-texte">code</span></>, <>Off the <span className="text-accent-texte">clock</span></>)}
           lead={t(
             "Ce qui m'occupe quand l'éditeur est fermé, et qui finit souvent par y revenir sous forme de projet.",
             "What keeps me busy once the editor is closed, and often comes back to it as a project."
           )}
         />
 
-        <div role="tablist" aria-label={t("Loisirs", "Hobbies")} onKeyDown={clavier} className="flex gap-x-7 border-b-[2.5px] border-foreground md:gap-x-10">
-          {ONGLETS.map(({ id, nom }, index) => {
-            const actif = index === onglet
-            return (
-              <button
-                key={id}
-                ref={(bouton) => {
-                  boutons.current[index] = bouton
-                }}
-                type="button"
-                role="tab"
-                id={`loisirs-onglet-${id}`}
-                aria-selected={actif}
-                aria-controls="loisirs-panneau"
-                tabIndex={actif ? 0 : -1}
-                onClick={() => setOnglet(index)}
-                className={cn(
-                  "-mb-[2.5px] border-b-[7px] pb-2 text-lg font-bold transition-colors duration-100 md:text-xl",
-                  actif ? "border-accent" : "border-transparent text-muted-foreground hover:text-foreground"
-                )}
-              >
-                {l(nom)}
-              </button>
-            )
-          })}
-        </div>
+        <motion.div variants={fadeInUp} className="mt-10">
+          {/* Une pastille glisse sous l'onglet actif, comme dans la barre de navigation. */}
+          <div
+            role="tablist"
+            aria-label={t("Loisirs", "Hobbies")}
+            onKeyDown={clavier}
+            className="inline-flex rounded-xl border border-border bg-card p-1"
+          >
+            {ONGLETS.map(({ id, nom, icone: Icone }, index) => {
+              const actif = index === onglet
+              return (
+                <button
+                  key={id}
+                  ref={(bouton) => {
+                    boutons.current[index] = bouton
+                  }}
+                  type="button"
+                  role="tab"
+                  id={`loisirs-onglet-${id}`}
+                  aria-selected={actif}
+                  aria-controls="loisirs-panneau"
+                  tabIndex={actif ? 0 : -1}
+                  onClick={() => setOnglet(index)}
+                  className={cn(
+                    "relative flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:px-4",
+                    actif ? "text-foreground" : "text-muted-foreground hover:text-foreground"
+                  )}
+                >
+                  {actif && (
+                    <motion.span
+                      layoutId="loisirs-pastille"
+                      transition={{ type: "spring", duration: 0.4, bounce: 0.15 }}
+                      className="absolute inset-0 rounded-lg bg-muted"
+                      aria-hidden="true"
+                    />
+                  )}
+                  <Icone className="relative size-4" aria-hidden="true" />
+                  <span className="relative">{l(nom)}</span>
+                </button>
+              )
+            })}
+          </div>
 
-        <div id="loisirs-panneau" role="tabpanel" aria-labelledby={`loisirs-onglet-${ONGLETS[onglet].id}`} className="mt-10">
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.div
-              key={ONGLETS[onglet].id}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.12 }}
-            >
-              {ONGLETS[onglet].id === "animes" && (
-                <>
-                  <div className="grid gap-x-14 gap-y-4 md:grid-cols-[1fr_auto]">
-                    <p className="max-w-[60ch] text-pretty text-lg/relaxed">{l(ANIMES.texte)}</p>
-                    <ul className="text-lg">
-                      {ANIMES.chiffres.map(({ valeur, libelle }) => (
-                        <li key={libelle.fr}>
-                          <span className="font-bold">{valeur}</span> {l(libelle)}
-                        </li>
+          <div id="loisirs-panneau" role="tabpanel" aria-labelledby={`loisirs-onglet-${ONGLETS[onglet].id}`} className="mt-8">
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={ONGLETS[onglet].id}
+                initial={{ opacity: 0, y: 8, filter: "blur(4px)" }}
+                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                exit={{ opacity: 0, y: -8, filter: "blur(4px)" }}
+                transition={{ duration: 0.25, ease: EASE_OUT }}
+              >
+                {ONGLETS[onglet].id === "animes" && (
+                  <div className="grid gap-6 lg:grid-cols-[18rem_minmax(0,1fr)] lg:gap-12">
+                    <div>
+                      <p className="text-pretty text-base/relaxed text-muted-foreground">{l(ANIMES.texte)}</p>
+                      <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-3">
+                        {ANIMES.chiffres.map(({ valeur, libelle }) => (
+                          <li key={libelle.fr}>
+                            <span className="block text-2xl font-semibold tracking-tight tabular-nums text-foreground">{valeur}</span>
+                            <span className="text-xs text-muted-foreground">{l(libelle)}</span>
+                          </li>
+                        ))}
+                      </ul>
+                      <button
+                        type="button"
+                        onClick={() => setOuvert("anilist")}
+                        className="lien-souligne mt-6 text-sm text-muted-foreground transition-colors hover:text-foreground"
+                      >
+                        {t("Ma liste sur AniList", "My AniList")}
+                      </button>
+                    </div>
+                    <div className="min-w-0">
+                      <p className="font-mono text-xs uppercase tracking-[0.18em] text-muted-foreground">
+                        {t("Mes derniers 10/10", "My latest 10/10s")}
+                      </p>
+                      <RangeeAffiches titres={ANIMES.titres} label={t("Mes derniers 10/10", "My latest 10/10s")} onClic={(anime) => ouvrirFiche("animes", ANIMES.titres.indexOf(anime))} />
+                    </div>
+                  </div>
+                )}
+
+                {ONGLETS[onglet].id === "jeux" && (
+                  <div>
+                    <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
+                      <p className="max-w-[70ch] text-pretty text-base/relaxed text-muted-foreground">{l(JEUX.texte)}</p>
+                      <button
+                        type="button"
+                        onClick={() => ouvrirLoisir(JEUX.steam)}
+                        className="lien-souligne text-sm text-muted-foreground transition-colors hover:text-foreground"
+                      >
+                        {t("Mon profil Steam", "My Steam profile")}
+                      </button>
+                    </div>
+                    <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                      {JEUX.liste.map((jeu, index) => (
+                        <CarteLoisir key={jeu.nom} loisir={jeu} onClic={() => ouvrirFiche("jeux", index)} />
                       ))}
                     </ul>
                   </div>
-                  <div className="mt-10 flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2">
-                    <h3 className="text-xl">{t("Mes derniers 10/10", "My latest 10/10s")}</h3>
-                    <button type="button" onClick={() => setOuvert("anilist")} className="lien font-bold">
-                      {t("Ma liste sur AniList", "My AniList")}
-                    </button>
-                  </div>
-                  <RangeeAffiches titres={ANIMES.titres} label={t("Mes derniers 10/10", "My latest 10/10s")} onClic={(anime) => ouvrirFiche("animes", ANIMES.titres.indexOf(anime))} />
-                </>
-              )}
+                )}
 
-              {ONGLETS[onglet].id === "jeux" && (
-                <>
-                  <p className="max-w-[60ch] text-pretty text-lg/relaxed">{l(JEUX.texte)}</p>
-                  <button type="button" onClick={() => ouvrirLoisir(JEUX.steam)} className="lien mt-3 font-bold">
-                    {t("Mon profil Steam", "My Steam profile")}
-                  </button>
-                  <ul className="mt-10 grid gap-x-12 md:grid-cols-2">
-                    {JEUX.liste.map((jeu, index) => (
-                      <LigneJeu key={jeu.nom} jeu={jeu} onClic={() => ouvrirFiche("jeux", index)} />
-                    ))}
-                  </ul>
-                </>
-              )}
-
-              {ONGLETS[onglet].id === "crypto" && (
-                <div className="grid gap-x-14 gap-y-10 lg:grid-cols-[1fr_28rem]">
-                  <div>
-                    <p className="max-w-[60ch] text-pretty text-lg/relaxed">{l(CRYPTO.texte)}</p>
-                    <button type="button" onClick={() => ouvrirFiche("kurumi", 0)} aria-haspopup="dialog" className="group mt-8 flex items-center gap-5 text-left">
-                      <img
-                        src={CRYPTO.anime.affiche}
-                        alt=""
-                        width={320}
-                        height={453}
-                        loading="lazy"
-                        className="aspect-[2/3] w-28 shrink-0 border-[2.5px] border-foreground object-cover"
-                      />
-                      <span className="min-w-0">
-                        <span className="text-xl font-bold decoration-accent decoration-4 underline-offset-4 group-hover:underline">{CRYPTO.anime.nom}</span>
-                        <span className="mt-1.5 block max-w-[42ch] text-base/relaxed text-muted-foreground text-pretty">{l(CRYPTO.anime.texte)}</span>
-                      </span>
-                    </button>
+                {ONGLETS[onglet].id === "crypto" && (
+                  <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_26rem] lg:gap-12">
+                    <div className="space-y-6">
+                      <p className="text-pretty text-base/relaxed text-muted-foreground">{l(CRYPTO.texte)}</p>
+                        <button
+                          type="button"
+                          onClick={() => ouvrirFiche("kurumi", 0)}
+                          className="group flex w-full items-center gap-4 rounded-xl border border-border bg-card p-3 text-left transition-[border-color,scale] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:border-accent/50 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        >
+                          <img
+                            src={CRYPTO.anime.affiche}
+                            alt=""
+                            width={320}
+                            height={453}
+                            loading="lazy"
+                            className="aspect-[2/3] w-16 shrink-0 rounded-md object-cover ring-1 ring-foreground/10"
+                          />
+                          <span className="min-w-0">
+                            <span className="block font-semibold text-foreground">{CRYPTO.anime.nom}</span>
+                            <span className="mt-1 block text-sm/relaxed text-muted-foreground text-pretty">{l(CRYPTO.anime.texte)}</span>
+                          </span>
+                        </button>
+                    </div>
+                    <div className="space-y-4">
+                      <CarteParrainage parrainage={CRYPTO.parrainage} onOuvrir={ouvrirParrainage} />
+                      <p className="text-xs/relaxed text-muted-foreground text-pretty">{l(CRYPTO.avertissement)}</p>
+                    </div>
                   </div>
-                  <div className="space-y-4">
-                    <CarteParrainage parrainage={CRYPTO.parrainage} onOuvrir={ouvrirParrainage} />
-                    <p className="text-sm/relaxed text-muted-foreground text-pretty">{l(CRYPTO.avertissement)}</p>
-                  </div>
-                </div>
-              )}
-            </motion.div>
-          </AnimatePresence>
-        </div>
-      </div>
+                )}
+              </motion.div>
+            </AnimatePresence>
+          </div>
+        </motion.div>
+      </motion.div>
 
       <TechModal
         isOpen={ouvert === "loisir"}
         onClose={() => setOuvert(null)}
         techName={loisir?.nom ?? ""}
         techUrl={loisir?.url ?? ""}
+        techIcon={loisir?.slug ?? ""}
         iconUrl={loisir?.iconUrl}
       />
       <TechModal
@@ -271,7 +342,7 @@ export function LoisirsSection() {
         onClose={() => setOuvert(null)}
         techName="AniList"
         techUrl={ANIMES.profil}
-        iconUrl="/icons/loisirs/anilist.svg"
+        techIcon="anilist"
       />
       <Fiche
         liste={fiches[fiche.groupe]}
@@ -283,7 +354,7 @@ export function LoisirsSection() {
       <ExternalLinkModal
         isOpen={ouvert === "parrainage"}
         onClose={() => setOuvert(null)}
-        icon={<img src={parrainage?.iconUrl} alt="" className="size-8 object-contain" />}
+        icon={<img src={parrainage?.iconUrl} alt="" className="size-6 object-contain" />}
         title={parrainage?.nom ?? ""}
         subtitle={t("Lien de parrainage", "Referral link")}
         url={parrainage?.url ?? ""}

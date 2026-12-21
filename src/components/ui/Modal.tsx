@@ -3,7 +3,6 @@ import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '@/lib/utils';
-import { EASE_OUT } from '@/lib/animations';
 import { useLangue } from '@/lib/langue';
 
 interface ModalProps {
@@ -71,21 +70,21 @@ export function Modal({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.15 }}
+            transition={{ duration: 0.3 }}
             onClick={onClose}
-            className="absolute inset-0 bg-[#150e18]/70"
+            className="absolute inset-0 bg-background/70 backdrop-blur-xs"
           />
 
           {/* Panneau de la modale */}
           <motion.div
             ref={panneauRef}
             tabIndex={-1}
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 12 }}
-            transition={{ duration: 0.2, ease: EASE_OUT }}
+            initial={{ opacity: 0, scale: 0.9, y: 20 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.9, y: 20 }}
+            transition={{ type: "spring", damping: 26, stiffness: 340 }}
             className={cn(
-              "relative w-full overflow-hidden border-[2.5px] border-foreground bg-popover text-popover-foreground outline-none",
+              "relative bg-popover text-popover-foreground ring-1 ring-foreground/10 rounded-xl w-full overflow-hidden outline-none",
               maxWidth,
               className
             )}
@@ -96,15 +95,15 @@ export function Modal({
             {/* Bouton de fermeture */}
             <button
               onClick={onClose}
-              className="absolute right-2 top-2 z-50 grid size-11 place-items-center hover:bg-accent hover:text-accent-foreground -outline-offset-3"
+              className="absolute top-3 right-3 grid place-items-center size-9 rounded-md hover:bg-muted text-muted-foreground hover:text-foreground transition-colors z-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
               aria-label={t("Fermer", "Close")}
             >
-              <X className="size-5" />
+              <X className="size-[18px]" />
             </button>
 
             <div className="p-5 sm:p-6">
               {title && (
-                <h2 className="mb-4 pr-10 text-2xl">
+                <h2 className="text-base font-medium text-foreground mb-4 pr-10">
                   {title}
                 </h2>
               )}
