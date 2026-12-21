@@ -63,6 +63,12 @@
         "@vercel/static-config": {
             "ajv": "^8.17.2"
         },
+        "@vercel/nft": {
+            "glob": "^15.0.9"
+        },
+        "@mapbox/node-pre-gyp": {
+            "tar": "^8.1.12"
+        },
         "@vercel/python-analysis": {
             "minimatch": "^10.2.3",
             "smol-toml": "^1.6.1"
