@@ -27,7 +27,7 @@ export function DiscordModal({ isOpen, onClose }: DiscordModalProps) {
     <ExternalLinkModal
       isOpen={isOpen}
       onClose={onClose}
-      icon={<DiscordIcon className="size-6 text-accent-texte" />}
+      icon={<DiscordIcon className="size-8" />}
       title="Discord"
       subtitle={t("Rejoindre mon serveur", "Join my server")}
       url={URL_DISCORD}

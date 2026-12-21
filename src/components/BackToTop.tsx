@@ -1,11 +1,10 @@
 import { useEffect, useState } from "react"
 import { ArrowUp } from "lucide-react"
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion"
-import { cn } from "@/lib/utils"
 import { useLangue } from "@/lib/langue"
 
 /**
- * Bouton flottant « retour en haut » — apparaît après défilement.
+ * Bouton « retour en haut » — apparaît après défilement.
  * Placé au-dessus de la nav mobile pour éviter tout chevauchement.
  */
 export function BackToTop() {
@@ -31,20 +30,12 @@ export function BackToTop() {
           type="button"
           onClick={defilerVersHaut}
           aria-label={t("Retour en haut de la page", "Back to top")}
-          initial={{ opacity: 0, scale: 0.8, y: 12 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.8, y: 12 }}
-          transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-          whileHover={{ y: -2 }}
-          whileTap={{ scale: 0.92 }}
-          style={{ bottom: "calc(env(safe-area-inset-bottom, 0px) + 5.75rem)" }}
-          className={cn(
-            "fixed right-4 md:!bottom-5 z-30 grid place-items-center",
-            "size-11 rounded-md text-accent-foreground",
-            "bg-accent ring-1 ring-accent/30",
-            "hover:bg-accent/90 transition-colors",
-            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
-          )}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.15 }}
+          style={{ bottom: "calc(env(safe-area-inset-bottom, 0px) + 8.25rem)" }}
+          className="fixed right-4 z-30 grid size-11 place-items-center border-2 border-foreground bg-background hover:bg-accent hover:text-accent-foreground md:bottom-5!"
         >
           <ArrowUp className="size-5" />
         </motion.button>

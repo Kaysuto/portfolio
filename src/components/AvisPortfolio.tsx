@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react"
-import { motion } from "framer-motion"
 import { Star } from "lucide-react"
 import { toast } from "sonner"
 import { useLangue } from "@/lib/langue"
@@ -52,7 +51,7 @@ export function AvisPortfolio() {
 
   return (
     <div className="mt-8">
-      <p className="text-sm text-foreground">
+      <p className="font-medium">
         {noteDonnee ? t("Merci pour ta note !", "Thanks for your rating!") : t("Ton avis sur le portfolio ?", "What do you think of this portfolio?")}
       </p>
       <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
@@ -66,7 +65,7 @@ export function AvisPortfolio() {
           {[1, 2, 3, 4, 5].map((note) => {
             const pleine = note <= affichee
             return (
-              <motion.button
+              <button
                 key={note}
                 type="button"
                 role="radio"
@@ -77,25 +76,24 @@ export function AvisPortfolio() {
                 onFocus={() => !noteDonnee && setSurvol(note)}
                 onBlur={() => setSurvol(0)}
                 onClick={() => noter(note)}
-                whileTap={noteDonnee ? undefined : { scale: 0.85 }}
-                className="rounded-md p-1 transition-transform outline-none focus-visible:ring-2 focus-visible:ring-ring enabled:hover:scale-110 disabled:cursor-default"
+                className="p-1 -outline-offset-2 first:-ml-1 disabled:cursor-default"
               >
                 <Star
                   className={cn(
-                    "size-6 transition-colors duration-150",
-                    pleine ? "fill-accent text-accent" : "fill-transparent text-muted-foreground/50"
+                    "size-7 transition-colors duration-100",
+                    pleine ? "fill-accent text-foreground" : "fill-transparent text-foreground"
                   )}
                   aria-hidden="true"
                 />
-              </motion.button>
+              </button>
             )
           })}
         </div>
         {envoi ? (
           <Chargeur className="text-muted-foreground" />
         ) : moyenne && resume && (
-          <p className="text-sm text-muted-foreground">
-            <span className="font-medium tabular-nums text-foreground">{moyenne}</span> / 5 ·{" "}
+          <p className="text-muted-foreground">
+            <span className="font-bold text-foreground">{moyenne}</span> / 5,{" "}
             {t(`${resume.total} avis`, `${resume.total} ${resume.total > 1 ? "ratings" : "rating"}`)}
           </p>
         )}

@@ -1,13 +1,11 @@
 import { useState, useEffect, useCallback } from "react"
-import { motion, useScroll, useSpring } from "framer-motion"
 import { User, Layers, FolderOpen, Gamepad2, Mail, FileText, BookOpen } from "lucide-react"
 import { ThemeController } from "./ThemeController"
+import { CLASSE_ONGLET } from "./classeOnglet"
 import { useLangue, type Bilingue } from "@/lib/langue"
 import { cn } from "@/lib/utils"
 import { useNavigate, useLocation } from "react-router-dom"
 import { preloadRoute } from "@/routes/lazyRoutes"
-
-const LUMA_EASE = [0.22, 1, 0.36, 1] as const
 
 type NavLink = { href: string; id: string; label: Bilingue; icon: React.ElementType }
 
@@ -25,10 +23,10 @@ const LIENS_ROUTES: NavLink[] = [
 ]
 
 /**
- * La barre d'onglets mobile n'a ni « Stack » ni « Loisirs » : avec la langue et
- * le thème, ils auraient fait des cellules où plus aucun libellé ne tient. Les
- * sections gardent leur place dans l'espion de défilement et dans la barre
- * desktop, et le pied de page en donne le raccourci.
+ * La barre d'onglets mobile n'a ni « Stack » ni « Loisirs » : avec le thème, ils
+ * auraient fait des cellules où plus aucun libellé ne tient. Les sections
+ * gardent leur place dans la barre desktop, et le pied de page en donne le
+ * raccourci.
  */
 const LIENS_MOBILE = [...LIENS_DEFILEMENT.filter(lien => lien.id !== "stack" && lien.id !== "loisirs"), ...LIENS_ROUTES]
 
@@ -52,22 +50,11 @@ function LienNav({
       onFocus={() => onSurvol(lien)}
       aria-current={estActif ? "page" : undefined}
       className={cn(
-        "relative flex h-9 items-center gap-1.5 rounded-lg px-3 text-sm font-medium",
-        "transition-[color,scale] duration-150 ease-out active:scale-[0.97]",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50",
-        estActif ? "text-foreground" : "text-muted-foreground hover:text-foreground"
+        "h-full border-b-[6px] pt-1.5 font-bold transition-colors duration-100 -outline-offset-3",
+        estActif ? "border-accent" : "border-transparent hover:border-border"
       )}
     >
-      {estActif && (
-        <motion.span
-          layoutId="nav-pastille"
-          className="absolute inset-0 rounded-lg bg-muted ring-1 ring-foreground/5"
-          transition={{ type: "spring", stiffness: 400, damping: 34 }}
-        />
-      )}
-      {/* Icônes à partir de lg : entre md et lg, la barre ne tiendrait plus sur une ligne. */}
-      <lien.icon className="relative z-10 hidden size-3.5 shrink-0 lg:block" aria-hidden="true" />
-      <span className="relative z-10">{l(lien.label)}</span>
+      {l(lien.label)}
     </button>
   )
 }
@@ -78,10 +65,6 @@ export function Navbar() {
   const location = useLocation()
 
   const [idActif, setIdActif] = useState<string | null>(null)
-
-  // Progression de lecture de la barre mobile ; sur grand écran, c'est le fil en haut de page qui la donne.
-  const { scrollYProgress } = useScroll()
-  const progression = useSpring(scrollYProgress, { stiffness: 120, damping: 30, restDelta: 0.001 })
 
   // Espion de défilement via IntersectionObserver
   useEffect(() => {
@@ -149,106 +132,39 @@ export function Navbar() {
 
   return (
     <>
-      {/*
-        ══ Desktop : îlot flottant ══
-        L'enveloppe `fixed` est transparente et ne capte pas les clics ; seul
-        l'îlot en `w-fit` est visible et interactif, ce qui laisse la page
-        défiler librement de part et d'autre.
-      */}
-      <div className="fixed top-4 inset-x-0 z-40 hidden md:flex justify-center px-4 pointer-events-none">
-        <motion.header
-          initial={{ y: -20, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          transition={{ duration: 0.45, ease: LUMA_EASE }}
-          className="pointer-events-auto"
-        >
-          {/* Îlot compact toujours visible, sur le modèle de NoHello : il ne change plus d'aspect au défilement. */}
-          <nav className="surface-flottante relative flex items-center gap-1 rounded-2xl p-1.5">
-            <button
-              onClick={gererClicLogo}
-              className="font-display h-9 shrink-0 rounded-lg px-3 text-base font-semibold tracking-tight text-foreground transition-colors hover:text-accent-texte focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
-            >
-              Kimiya
-            </button>
-
-            <span
-              className="mx-1.5 h-4 w-px shrink-0 bg-border"
-              aria-hidden="true"
-            />
-
-            {/*
-              Deux groupes distincts, séparés par un filet : à gauche les
-              ancres qui font défiler l'accueil, à droite les pages qui ont
-              leur propre URL. Les mêler dans une liste unique laissait croire
-              que « CV » et « Bio » étaient des sections de la page d'accueil.
-            */}
-            <ul className="flex items-center gap-0.5" aria-label={t("Sections de l'accueil", "Home sections")}>
-              {LIENS_DEFILEMENT.map(lien => (
-                <li key={lien.id}>
-                  <LienNav
-                    lien={lien}
-                    estActif={idActif === lien.id}
-                    onClic={gererClicLien}
-                    onSurvol={gererSurvolLien}
-                  />
-                </li>
-              ))}
-            </ul>
-
-            <span
-              className="mx-1.5 h-4 w-px shrink-0 bg-border"
-              aria-hidden="true"
-            />
-
-            <ul className="flex items-center gap-0.5" aria-label="Pages">
-              {LIENS_ROUTES.map(lien => (
-                <li key={lien.id}>
-                  <LienNav
-                    lien={lien}
-                    estActif={idActif === lien.id}
-                    onClic={gererClicLien}
-                    onSurvol={gererSurvolLien}
-                  />
-                </li>
-              ))}
-            </ul>
-
-            <span
-              className="mx-1.5 h-4 w-px shrink-0 bg-border"
-              aria-hidden="true"
-            />
-
-            <ThemeController />
-          </nav>
-        </motion.header>
-      </div>
+      {/* Grand écran : une barre pleine, les ancres de l'accueil à gauche, les pages à droite. */}
+      <header className="fixed inset-x-0 top-0 z-40 hidden border-b-[2.5px] border-foreground bg-background theme-fade md:block">
+        <nav aria-label={t("Navigation principale", "Main navigation")} className="planche flex h-[calc(3.5rem-2.5px)] items-stretch gap-x-6 lg:gap-x-9">
+          <button onClick={gererClicLogo} className="font-display mr-2 text-xl -outline-offset-3 lg:mr-6">
+            Kimiya
+          </button>
+          <ul className="flex gap-x-5 lg:gap-x-8" aria-label={t("Sections de l'accueil", "Home sections")}>
+            {LIENS_DEFILEMENT.map(lien => (
+              <li key={lien.id}>
+                <LienNav lien={lien} estActif={idActif === lien.id} onClic={gererClicLien} onSurvol={gererSurvolLien} />
+              </li>
+            ))}
+          </ul>
+          <ul className="ml-auto flex gap-x-5 lg:gap-x-8" aria-label="Pages">
+            {LIENS_ROUTES.map(lien => (
+              <li key={lien.id}>
+                <LienNav lien={lien} estActif={idActif === lien.id} onClic={gererClicLien} onSurvol={gererSurvolLien} />
+              </li>
+            ))}
+          </ul>
+          <ThemeController />
+        </nav>
+      </header>
 
       {/*
-        ══ Mobile : barre d'onglets flottante ══
-        Six colonnes de largeur égale et libellés toujours visibles : n'afficher
-        le libellé que sur l'onglet actif faisait sauter la largeur des voisins à
-        chaque défilement.
-
-        Il n'y a volontairement pas d'îlot en haut sur mobile : deux barres
-        simultanées à l'écran, c'était une de trop. Le contrôleur de thème a
-        rejoint cette barre, et la progression de lecture s'est déplacée sur son
-        arête haute, là où elle borde le contenu qui défile.
+        Mobile : une barre d'onglets ancrée en bas, seule barre à l'écran. Six
+        colonnes égales et libellés toujours visibles : n'afficher que celui de
+        l'onglet actif faisait sauter ses voisins à chaque défilement.
       */}
-      <motion.nav
-        initial={{ y: 20, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.4, ease: LUMA_EASE, delay: 0.1 }}
-        className="fixed inset-x-3 z-40 md:hidden rounded-xl surface-flottante overflow-hidden"
-        style={{ bottom: "calc(env(safe-area-inset-bottom, 0px) + 0.75rem)" }}
+      <nav
+        className="fixed inset-x-0 bottom-0 z-40 border-t-[2.5px] border-foreground bg-background pb-[env(safe-area-inset-bottom,0px)] theme-fade md:hidden"
         aria-label={t("Navigation principale", "Main navigation")}
       >
-        {/* Progression de lecture, filante sur l'arête haute de la barre */}
-        <motion.div
-          className="absolute top-0 inset-x-0 h-px origin-left bg-accent z-10"
-          style={{ scaleX: progression }}
-          aria-hidden="true"
-        />
-
         <ul className="grid grid-cols-6">
           {LIENS_MOBILE.map((lien) => {
             const Icone = lien.icon
@@ -259,30 +175,10 @@ export function Navbar() {
                   onClick={() => gererClicLien(lien)}
                   onTouchStart={() => gererSurvolLien(lien)}
                   aria-current={estActif ? "page" : undefined}
-                  className="relative w-full h-16 flex flex-col items-center justify-center gap-1.5 px-1"
+                  className={cn(CLASSE_ONGLET, estActif ? "border-accent font-bold" : "border-transparent font-medium text-muted-foreground")}
                 >
-                  {estActif && (
-                    <motion.span
-                      layoutId="nav-onglet-actif"
-                      className="absolute inset-1 rounded-md bg-foreground/8"
-                      transition={{ type: "spring", stiffness: 400, damping: 34 }}
-                    />
-                  )}
-                  <Icone
-                    className={cn(
-                      "relative z-10 w-[20px] h-[20px] shrink-0 transition-colors duration-150",
-                      estActif ? "text-accent-texte" : "text-muted-foreground"
-                    )}
-                    aria-hidden="true"
-                  />
-                  <span
-                    className={cn(
-                      "relative z-10 text-[11px] leading-none tracking-tight truncate max-w-full transition-colors duration-150",
-                      estActif ? "text-accent-texte font-medium" : "text-muted-foreground font-normal"
-                    )}
-                  >
-                    {l(lien.label)}
-                  </span>
+                  <Icone className="size-5 shrink-0" strokeWidth={estActif ? 2.5 : 2} aria-hidden="true" />
+                  <span className="max-w-full truncate">{l(lien.label)}</span>
                 </button>
               </li>
             )
@@ -293,7 +189,7 @@ export function Navbar() {
             <ThemeController variante="onglet" />
           </li>
         </ul>
-      </motion.nav>
+      </nav>
     </>
   )
 }

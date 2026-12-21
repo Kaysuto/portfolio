@@ -15,7 +15,7 @@ export function GitHubModal({ isOpen, onClose }: GitHubModalProps) {
     <ExternalLinkModal
       isOpen={isOpen}
       onClose={onClose}
-      icon={<Github className="size-6 text-accent-texte" />}
+      icon={<Github className="size-8" />}
       title="GitHub"
       subtitle={t("Tous mes projets open source", "All my open source projects")}
       url={URL_GITHUB}

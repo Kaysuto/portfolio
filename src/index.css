@@ -1,14 +1,21 @@
 /* stylelint-disable at-rule-no-unknown */
 
 /* ═══════════════════════════════════════════════════════════════════════════
-   Typographie — Geist, auto-hébergée, aucune requête tierce
-     · Geist      — tout le site : titres et texte courant. Grotesque neutre,
-                    dessinée par Vercel, aux formes fermées et à la chasse
-                    régulière : elle disparaît derrière le contenu, ce qui est
-                    exactement le registre de shadcn/ui.
-     · Geist Mono — chiffres, numéros de section, étiquettes capitales, URLs.
-   Deux fichiers variables, deux requêtes : moins que les paquets @fontsource
-   découpés par unicode-range qu'ils remplacent.
+   Direction « Planche »
+
+   Le site se lit comme une planche de manga, parce que Kimiya a déjà un
+   personnage dessiné et que l'animé est son univers. Chaque élément de cette
+   grammaire porte du vrai contenu :
+     · la case       — ce qu'on regarde : la scène, les projets, les étapes ;
+     · la bulle      — quelqu'un parle : Kimiya dans l'accueil, le visiteur
+                       dans le formulaire de contact ;
+     · le récitatif  — le petit encadré du narrateur : date, lieu, légende ;
+     · la gouttière en biais — le rythme de la page des projets.
+   Hors de ces quatre formes, pas de carte, pas de pastille, pas de flou.
+
+   Typographie, auto-hébergée (licence OFL, voir public/fonts) :
+     · Dela Gothic One      — les titres : une gothique japonaise d'affiche ;
+     · Zen Kaku Gothic New  — tout le reste.
    ═══════════════════════════════════════════════════════════════════════════ */
 
 @import 'tailwindcss';
@@ -17,131 +24,108 @@
 @custom-variant dark (&:is(.dark *));
 
 @font-face {
-  font-family: 'Geist';
-  src: url('/fonts/Geist-Variable.woff2') format('woff2');
-  font-weight: 100 900;
-  font-style: normal;
+  font-family: 'Dela Gothic One';
+  src: url('/fonts/DelaGothicOne-latin.woff2') format('woff2');
+  font-weight: 400;
   font-display: swap;
 }
 
 @font-face {
-  font-family: 'Geist Mono';
-  src: url('/fonts/GeistMono-Variable.woff2') format('woff2');
-  font-weight: 100 900;
-  font-style: normal;
+  font-family: 'Zen Kaku Gothic New';
+  src: url('/fonts/ZenKakuGothicNew-latin-500.woff2') format('woff2');
+  font-weight: 500;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Zen Kaku Gothic New';
+  src: url('/fonts/ZenKakuGothicNew-latin-700.woff2') format('woff2');
+  font-weight: 700;
   font-display: swap;
 }
 
 /* stylelint-disable-next-line at-rule-no-unknown */
 @theme {
-  --font-sans: 'Geist', ui-sans-serif, system-ui, sans-serif;
-  --font-display: 'Geist', ui-sans-serif, system-ui, sans-serif;
-  --font-mono: 'Geist Mono', ui-monospace, monospace;
+  --font-sans: 'Zen Kaku Gothic New', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Dela Gothic One', 'Zen Kaku Gothic New', ui-sans-serif, sans-serif;
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
-   Palette « Abysse »
-   Une seule couleur d'accent, le sable #B49482, posée sur des neutres à peine
-   réchauffés (chroma ≤ 0,015) : assez pour accompagner le sable, trop peu pour
-   virer au crème.
-   La couleur est concentrée sur l'accent, et c'est lui seul qui désigne ce
-   qui se lit comme un lien ou se clique.
+   Couleurs
 
-     · Thème clair : fond blanc cassé (teinte 75), encre brun-noir très
-       sombre (teinte 51, celle du sable) pour le texte et le bouton plein.
-     · Thème sombre : fond presque noir, quasi sans teinte (chroma 0,005). Les captures des projets, souvent sombres, ne se
-       mêlent pas à un fond coloré, et le sable ressort seul.
+   Deux encres et une lumière, prélevées dans l'illustration de l'accueil :
+     · jour : papier rosé des collines, encre prune ;
+     · nuit : ciel prune, trait ivoire (en manga, les gouttières noires
+       signalent justement la nuit et le souvenir) ;
+     · l'ambre de la lanterne, dans les deux thèmes, réservé à ce qui s'active.
 
-   Comme avant, l'accent a deux versions : `--accent` pour les aplats, filets
-   et soulignés, `--accent-texte` pour tout ce qui se lit. Sur le fond clair,
-   le sable de surface ne donne que 2,7:1 en texte.
-
-   Toutes les paires porteuses de sens sont vérifiées ≥ 4,5:1 (rapports notés
-   en fin de ligne, mesurés sur --background).
+   `.papier` et `.nuit` posent le jeu de jetons d'un thème sur un seul bloc : une
+   bulle reste blanche la nuit, et la dernière strate de la stack reste noire le
+   jour. Contrastes mesurés : tout texte ≥ 4,5:1 sur son fond.
    ═══════════════════════════════════════════════════════════════════════════ */
 
-:root {
-  /* ── Thème clair ─────────────────────────────────────────────────────────── */
-  --background: oklch(0.985 0.004 75); /* #FCFAF7 */
-  --foreground: oklch(0.21 0.012 51); /* #1D1713           17.0:1 */
-
-  --card: oklch(0.995 0.002 75); /* #FEFDFC — la carte éclaircit le fond */
-  --card-foreground: oklch(0.21 0.012 51);
-
-  --popover: oklch(0.995 0.002 75);
-  --popover-foreground: oklch(0.21 0.012 51);
-
-  --primary: oklch(0.23 0.014 51); /* #221B17            16.2:1 */
-  --primary-foreground: oklch(0.985 0.004 75);
-
-  --secondary: oklch(0.95 0.006 75);
-  --secondary-foreground: oklch(0.23 0.014 51);
-
-  --muted: oklch(0.955 0.005 75);
-  --muted-foreground: oklch(0.5 0.015 51); /* #6B615C   5.8:1 (5.3:1 sur muted) */
-
-  --accent: oklch(0.691 0.046 51); /* #B49482 — aplats seuls */
-  --accent-foreground: oklch(0.21 0.012 51); /* sur aplat sable     6.3:1 */
-
-  --destructive: oklch(0.545 0.195 27); /* #C92A28              5.3:1 */
-  --destructive-foreground: oklch(0.985 0.004 75);
-
-  --border: oklch(0.9 0.008 70); /* #E1DDD8 — filet, pas trait */
-  --input: oklch(0.93 0.006 70);
-
-  --accent-texte: oklch(0.5 0.055 51); /* #7D5A46               5.9:1 */
-  --ring: oklch(0.5 0.055 51);
-
-  /* Contrepoint du versant « parc » du parcours, face au sable de « l'atelier ». */
-  --ardoise: oklch(0.52 0.06 110); /* #6B6C43 — olive    5.2:1 */
-  /* Réservé aux marques d'affection (le cœur des « likes »). */
-  --corail: oklch(0.69 0.165 35);
-
-  --success: oklch(0.5 0.1 150); /* #337344                 5.5:1 */
-  --info: oklch(0.52 0.06 110); /* même olive que --ardoise */
-
-  /* La palette change, pas les formes : la densité Mira demande 8 px.
-     L'échelle donne 4 / 8 / 12 / 16 / 24. */
-  --radius: 0.5rem;
+:root,
+.papier {
+  --background: #eedfdb;
+  --foreground: #281a2b;
+  --card: #f8eeea;
+  --card-foreground: #281a2b;
+  --popover: #fff9f5;
+  --popover-foreground: #281a2b;
+  --primary: #f2a33a;
+  --primary-foreground: #281a2b;
+  --secondary: #dfcac7;
+  --secondary-foreground: #281a2b;
+  --muted: #e3d0cc;
+  --muted-foreground: #624b65;
+  --accent: #f2a33a;
+  --accent-foreground: #281a2b;
+  --accent-texte: #82400d;
+  --destructive: #a8201a;
+  --destructive-foreground: #fff9f5;
+  --border: #c3aaae;
+  --input: #fff9f5;
+  --ring: #281a2b;
+  --success: #22643a;
+  --trame: rgb(40 26 43 / 0.3);
 }
 
-.dark {
-  /* ── Thème sombre ────────────────────────────────────────────────────────── */
-  --background: oklch(0.165 0.005 51); /* #100E0C */
-  --foreground: oklch(0.95 0.006 75); /* #F1EEEA          16.7:1 */
+.papier {
+  --background: #fff9f5;
+  --card: #fff9f5;
+  --muted: #f3e6e1;
+}
 
-  --card: oklch(0.205 0.006 51); /* #1A1615 */
-  --card-foreground: oklch(0.95 0.006 75);
+.dark,
+.nuit {
+  --background: #211725;
+  --foreground: #f6e9e2;
+  --card: #2f2235;
+  --card-foreground: #f6e9e2;
+  --popover: #2f2235;
+  --popover-foreground: #f6e9e2;
+  --primary: #f5ac48;
+  --primary-foreground: #281a2b;
+  --secondary: #43314a;
+  --secondary-foreground: #f6e9e2;
+  --muted: #3b2b41;
+  --muted-foreground: #c6b0c1;
+  --accent: #f5ac48;
+  --accent-foreground: #281a2b;
+  --accent-texte: #f5b660;
+  --destructive: #ff9384;
+  --destructive-foreground: #281a2b;
+  --border: #5b4761;
+  --input: #2f2235;
+  --ring: #f6e9e2;
+  --success: #8fd19a;
+  --trame: rgb(246 233 226 / 0.2);
+}
 
-  --popover: oklch(0.205 0.006 51);
-  --popover-foreground: oklch(0.95 0.006 75);
-
-  --primary: oklch(0.95 0.006 75);
-  --primary-foreground: oklch(0.18 0.005 51);
-
-  --secondary: oklch(0.26 0.007 51);
-  --secondary-foreground: oklch(0.95 0.006 75);
-
-  --muted: oklch(0.26 0.007 51);
-  --muted-foreground: oklch(0.7 0.012 60); /* #A49D97   7.2:1 (6.7:1 sur card) */
-
-  --accent: oklch(0.691 0.046 51); /* #B49482                6.9:1 */
-  --accent-foreground: oklch(0.2 0.02 51); /* sur aplat sable     6.5:1 */
-
-  --destructive: oklch(0.64 0.185 27); /* #E7534A               5.3:1 */
-  --destructive-foreground: oklch(0.95 0.006 75);
-
-  --border: oklch(0.29 0.007 51);
-  --input: oklch(0.27 0.007 51);
-  --ring: oklch(0.691 0.046 51);
-
-  --accent-texte: oklch(0.78 0.045 55); /* #CFB09D               9.5:1 */
-
-  --ardoise: oklch(0.75 0.06 110); /* #B0B286 — olive    8.8:1 */
-  --corail: oklch(0.72 0.155 35);
-
-  --success: oklch(0.76 0.12 145); /* #7FC581               9.4:1 */
-  --info: oklch(0.75 0.06 110); /* même olive que --ardoise */
+.papier,
+.nuit {
+  background-color: var(--background);
+  color: var(--foreground);
 }
 
 /* stylelint-disable-next-line at-rule-no-unknown */
@@ -160,24 +144,13 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
+  --color-accent-texte: var(--accent-texte);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-
   --color-success: var(--success);
-  --color-info: var(--info);
-  --color-accent-texte: var(--accent-texte);
-  --color-ardoise: var(--ardoise);
-  --color-corail: var(--corail);
-
-  --radius-sm: calc(var(--radius) * 0.5); /*  4px */
-  --radius-md: var(--radius); /*  8px */
-  --radius-lg: calc(var(--radius) * 1.5); /* 12px */
-  --radius-xl: calc(var(--radius) * 2); /* 16px */
-  --radius-2xl: calc(var(--radius) * 3); /* 24px */
-  --radius-full: 9999px;
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
@@ -198,160 +171,203 @@
     background-color: var(--background);
     color: var(--foreground);
     font-family: var(--font-sans);
-    /* Les colonnes de chiffres (repères du hero, dates du CV) demandent leur
-       alignement au cas par cas via l'utilitaire `tabular-nums` : l'imposer
-       ici déchausserait les chiffres au fil du texte courant. */
+    font-size: 1.0625rem;
+    /* La graisse 400 est trop maigre sur le papier rosé. */
+    font-weight: 500;
     -webkit-font-smoothing: antialiased;
   }
 
-  /* Le curseur des boutons.
+  ::selection {
+    background-color: var(--accent);
+    color: var(--accent-foreground);
+  }
 
-     Le défaut du navigateur pour `<button>` est `cursor: default`, et le
-     Preflight de Tailwind v4 ne le corrige plus — la v3 posait `cursor: pointer`,
-     la v4 a choisi de suivre le navigateur. Résultat sur ce site : 37 boutons
-     sur 80 ne montraient pas qu'on pouvait cliquer, dont « Voir mes projets »,
-     « Voir CV », « Envoyer le message », la barre de navigation et les
-     commandes du lecteur audio. Les quelques-uns qui fonctionnaient portaient
-     un `cursor-pointer` posé à la main, au cas par cas.
-
-     La règle est ici et non dans `buttonVariants` : la moitié de ces boutons ne
-     passent pas par le composant `Button` (barre de navigation, lecteur audio,
-     déclencheurs Radix), et un bouton ajouté demain ne doit pas dépendre du fait
-     qu'on ait repensé à l'utilitaire. */
+  /* Le curseur des boutons : le Preflight de Tailwind v4 ne pose plus
+     `cursor: pointer`. La règle est ici et non dans `buttonVariants`, parce que
+     la moitié des boutons du site ne passent pas par le composant `Button`. */
   button:not(:disabled),
   [role='button']:not([aria-disabled='true']) {
     cursor: pointer;
   }
 
-  /* Sans effet là où `disabled:pointer-events-none` s'applique — le curseur n'y
-     est jamais interrogé —, mais juste partout ailleurs. */
   button:disabled,
   [role='button'][aria-disabled='true'] {
     cursor: not-allowed;
   }
 
-  /* Geist est une grotesque : sans resserrement, les grands corps paraissent
-     lâches. Le crénage suit le corps — plus le titre est gros, plus il serre. */
+  /* Un seul anneau de focus pour tout le site, dans la couleur du trait. */
+  :focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 3px;
+  }
+
+  /* Dela Gothic n'a qu'une graisse : jamais de faux gras. */
   h1,
   h2,
-  h3,
   .font-display {
     font-family: var(--font-display);
-    font-weight: 600;
-    letter-spacing: -0.022em;
+    font-weight: 400;
+    font-synthesis-weight: none;
+    line-height: 1.08;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
   }
 
-  h1 {
-    letter-spacing: -0.038em;
+  h3 {
+    font-weight: 700;
+    text-wrap: balance;
   }
 
-  h2 {
-    letter-spacing: -0.03em;
+  section[id] {
+    /* Hauteur de la barre de navigation. */
+    scroll-margin-top: 3.5rem;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Grammaire de la planche
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+@layer components {
+  /* Largeur de lecture commune à toutes les pages. */
+  .planche {
+    width: 100%;
+    max-width: 78rem;
+    margin-inline: auto;
+    padding-inline: clamp(1.25rem, 4vw, 3rem);
   }
 
-  section {
-    /* L'îlot desktop occupe les 80 premiers pixels (16px du haut + 64px de
-       haut). Les sections portent déjà 96px (`py-24`) à 128px (`lg:py-32`) de
-       marge intérieure haute : c'est elle, la respiration sous la barre. Les
-       120px d'origine la comptaient une seconde fois et faisaient tomber le
-       titre au quart de l'écran, avec plus de 200px de vide au-dessus. 24px
-       suffisent à dégager l'îlot sans repousser le contenu. */
-    scroll-margin-top: 24px;
+  /* Case : cadre au trait épais. `--forme` peut la tailler en biais ; un
+     `border` serait coupé par le `clip-path`, donc le trait est le fond de la
+     case, et son intérieur est taillé un cran plus petit. */
+  .case {
+    --trait: 2.5px;
+    position: relative;
+    background-color: var(--foreground);
+    clip-path: var(--forme, none);
   }
 
-  /* Fond opaque sous les cartes translucides, pour que le motif de points
-     de la page ne transparaisse pas au travers. */
-  [data-slot='card']::before {
-    content: '';
+  .case-interieur {
     position: absolute;
-    inset: 0;
+    inset: var(--trait);
+    overflow: hidden;
     background-color: var(--card);
-    border-radius: inherit;
-    z-index: -1;
-    pointer-events: none;
+    clip-path: var(--forme, none);
+  }
+
+  /* Récitatif : l'encadré du narrateur, toujours sur papier. */
+  .recitatif {
+    border: 2px solid #281a2b;
+    padding: 0.375rem 0.75rem;
+    line-height: 1.35;
+  }
+
+  /* Bulle : toujours sur papier, avec sa queue tournée vers celui qui parle. */
+  .bulle {
+    position: relative;
+    border: 2.5px solid #281a2b;
+    border-radius: 2rem;
+  }
+
+  .bulle-queue {
+    position: absolute;
+    width: 2.25rem;
+    height: 2rem;
+    overflow: visible;
+    fill: var(--background);
+    stroke: #281a2b;
+    stroke-width: 2.5px;
+    stroke-linejoin: round;
+  }
+
+  /* Trame : les points des ombres en impression noir et blanc. */
+  .trame {
+    background-image:
+      radial-gradient(circle, var(--trame) 1.2px, transparent 1.6px),
+      radial-gradient(circle, var(--trame) 1.2px, transparent 1.6px);
+    background-size: 8px 8px;
+    background-position: 0 0, 4px 4px;
+  }
+
+  /* Lignes de concentration : l'élan, autour d'un personnage. */
+  .elan {
+    background-image:
+      repeating-conic-gradient(from 3deg at 50% 62%, var(--trame) 0deg 0.9deg, transparent 0.9deg 7.3deg),
+      repeating-conic-gradient(from 0deg at 50% 62%, var(--trame) 0deg 0.5deg, transparent 0.5deg 4.1deg);
+    -webkit-mask-image: radial-gradient(circle at 50% 62%, transparent 34%, #000 62%);
+    mask-image: radial-gradient(circle at 50% 62%, transparent 34%, #000 62%);
+  }
+
+  /* Baie de serveurs : des unités de 1U et leurs voyants. */
+  .baie {
+    background-image:
+      radial-gradient(circle at 1.1rem 0.8rem, var(--trame) 3px, transparent 3.5px),
+      radial-gradient(circle at 2rem 0.8rem, var(--trame) 3px, transparent 3.5px),
+      linear-gradient(var(--trame) 2px, transparent 2px);
+    background-size: 100% 1.6rem;
+  }
+
+  /* Piste de circuit : l'électrotechnique. */
+  .circuit {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' fill='none' stroke='%23806d80' stroke-opacity='.6' stroke-width='2'%3E%3Cpath d='M0 16h30l14 14v36l14 14h38M58 0v22l16 16h22M0 62h18l12 12v22'/%3E%3Cg fill='%23806d80' fill-opacity='.6' stroke='none'%3E%3Ccircle cx='30' cy='16' r='4'/%3E%3Ccircle cx='74' cy='38' r='4'/%3E%3Ccircle cx='18' cy='62' r='4'/%3E%3C/g%3E%3C/svg%3E");
+  }
+
+  /* Lien de texte : souligné d'ambre, le trait s'épaissit au survol. */
+  .lien {
+    text-decoration-line: underline;
+    text-decoration-color: var(--accent);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.28em;
+    transition: text-decoration-thickness 120ms ease-out;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .lien:hover {
+      text-decoration-thickness: 5px;
+    }
+  }
+
+  /* Attentes : trois points en `currentColor`, comme des points de suspension. */
+  .chargeur {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.22em;
+  }
+
+  .chargeur > span {
+    width: 0.3em;
+    height: 0.3em;
+    border-radius: 9999px;
+    background-color: currentColor;
+    animation: chargeur-point 1s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+
+  .chargeur > span:nth-child(2) {
+    animation-delay: 0.15s;
+  }
+
+  .chargeur > span:nth-child(3) {
+    animation-delay: 0.3s;
+  }
+
+  @keyframes chargeur-point {
+    0%,
+    80%,
+    100% {
+      opacity: 0.3;
+      transform: scale(0.75);
+    }
+    40% {
+      opacity: 1;
+      transform: scale(1);
+    }
   }
 }
 
-/* Trame de grille du hero : des filets d'un pixel tous les 64 px, effacés vers
-   les bords par un masque radial. Statique : c'est un décor, pas un effet. */
-.fond-grille {
-  background-image:
-    linear-gradient(to right, color-mix(in oklch, var(--border) 70%, transparent) 1px, transparent 1px),
-    linear-gradient(to bottom, color-mix(in oklch, var(--border) 70%, transparent) 1px, transparent 1px);
-  background-size: 64px 64px;
-  background-position: center top;
-  -webkit-mask-image: radial-gradient(80% 70% at 50% 40%, #000 20%, transparent 100%);
-  mask-image: radial-gradient(80% 70% at 50% 40%, #000 20%, transparent 100%);
-}
+/* ═══════════════════════════════════════════════════════════════════════════
+   Scène de l'accueil : étoiles, étoile filante, flamme de la lanterne
+   ═══════════════════════════════════════════════════════════════════════════ */
 
-/* Lueur d'une tuile du bento : un halo couleur accent posé sous le curseur
-   (position écrite en --x/--y par `Tuile`), visible seulement au survol. */
-.tuile-lumiere {
-  isolation: isolate;
-}
-
-/* z-index -1 dans la tuile isolée : au-dessus de son fond, sous tout son contenu. */
-.tuile-lumiere::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  border-radius: inherit;
-  background: radial-gradient(360px circle at var(--x, 50%) var(--y, 50%), color-mix(in oklch, var(--accent) 16%, transparent), transparent 60%);
-  opacity: 0;
-  transition: opacity 300ms ease;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .tuile-lumiere:hover::before {
-    opacity: 1;
-  }
-}
-
-/* Rouleaux de chiffres du hero : la colonne file vite puis ralentit longuement
-   sur sa valeur (courbe très « ease-out »), et se floute un peu au plus rapide
-   pour que le défilement paraisse continu plutôt que saccadé. */
-.rouleau {
-  transition: transform 2.2s cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: transform;
-}
-
-.rouleau-actif {
-  animation: rouleau-flou 2.2s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-/* Barre de l'onglet affiché dans « Mon parcours » : elle se remplit, puis l'étape suivante prend la place. */
-/* Sur `scale` et non `transform` : c'est la propriété que posent `scale-x-0` et `scale-x-100` de Tailwind 4. */
-@keyframes remplit-onglet {
-  from { scale: 0 1; }
-  to { scale: 1 1; }
-}
-
-/* Lueur qui parcourt le filet reliant les couches de la stack, du front vers le serveur. */
-@keyframes flux-couches {
-  from { transform: translateX(-60%); }
-  to { transform: translateX(60%); }
-}
-
-@keyframes rouleau-flou {
-  0% { filter: blur(0); }
-  12% { filter: blur(3px); }
-  45% { filter: blur(1px); }
-  100% { filter: blur(0); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .rouleau {
-    transition: none;
-  }
-  .rouleau-actif {
-    animation: none;
-  }
-}
-
-/* Scène du hero (personnage à la lanterne) : étoiles qui scintillent, chacune
-   avec sa durée et son retard posés en style. */
 .etoile {
   animation: etoile 4s ease-in-out infinite;
 }
@@ -428,82 +444,11 @@
   }
 }
 
-/* Changement de langue : l'ancienne page s'efface en se floutant légèrement,
-   la nouvelle apparaît en se précisant. Limité à cette transition grâce au
+/* Changement de langue : un fondu simple. Limité à cette transition grâce au
    marqueur posé par `setLangue` sur <html>. */
-html[data-transition="langue"]::view-transition-old(root) {
-  animation: langue-sortie 200ms cubic-bezier(0.23, 1, 0.32, 1) both;
-}
-
+html[data-transition="langue"]::view-transition-old(root),
 html[data-transition="langue"]::view-transition-new(root) {
-  animation: langue-entree 320ms cubic-bezier(0.23, 1, 0.32, 1) both;
-}
-
-@keyframes langue-sortie {
-  to {
-    opacity: 0;
-    filter: blur(6px);
-  }
-}
-
-@keyframes langue-entree {
-  from {
-    opacity: 0;
-    filter: blur(6px);
-  }
-}
-
-/* Texte en contour seul : les numéros de section géants, en filigrane derrière
-   les titres. Le trait prend la couleur des filets, il reste un décor. */
-.texte-contour {
-  color: transparent;
-  -webkit-text-stroke: 1px var(--border);
-}
-
-/* Grain, en couche `fixed` sous le contenu (voir `Layout.tsx`). Un bruit
-   fractal figé, pas une animation : le grain qui scintille est un effet de
-   film, pas de page web, et il interdit toute mise en cache de la couche par
-   le compositeur.
-
-   Il compte double sur cette famille de palettes : en dessous de 0,06 de
-   chroma, les grands dégradés partent en bandes visibles sur un écran 8 bits,
-   et un bruit à 3 % suffit à les casser. */
-.fond-grain {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  opacity: 0.03;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='b'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23b)'/%3E%3C/svg%3E");
-}
-
-.dark .fond-grain {
-  opacity: 0.045;
-}
-
-/* ═══════════════════════════════════════════════════════════════════════════
-   Surfaces flottantes (barre de navigation, pied de page)
-   Le flou d'arrière-plan est déclaré une fois ici plutôt que répété en
-   utilitaires : `backdrop-filter` crée un contexte d'empilement et coûte cher,
-   mieux vaut un seul endroit où l'ajuster. `supports` évite d'appliquer la
-   surface semi-transparente aux navigateurs sans flou, où elle laisserait lire
-   le contenu par transparence.
-   ═══════════════════════════════════════════════════════════════════════════ */
-
-.surface-flottante {
-  background-color: color-mix(in oklch, var(--background) 72%, transparent);
-  border: 1px solid color-mix(in oklch, var(--border) 70%, transparent);
-  box-shadow:
-    0 1px 2px -1px color-mix(in oklch, var(--foreground) 8%, transparent),
-    0 8px 24px -12px color-mix(in oklch, var(--foreground) 22%, transparent);
-}
-
-@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
-  .surface-flottante {
-    background-color: color-mix(in oklch, var(--background) 62%, transparent);
-    -webkit-backdrop-filter: blur(12px) saturate(150%);
-    backdrop-filter: blur(12px) saturate(150%);
-  }
+  animation-duration: 200ms;
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
@@ -519,10 +464,6 @@ html[data-transition="langue"]::view-transition-new(root) {
    Le pourcentage est écrit image par image depuis `LecteurAudio`, sur la
    propriété `background-image` du nœud — passer par un état React à 60 Hz
    ferait re-rendre tout le lecteur pour deux teintes.
-
-   « Blanc » n'a de sens que sur le thème sombre : sur le fond crème du thème
-   clair, du blanc serait illisible, donc la couleur pleine y est le chocolat
-   très foncé du texte courant.
    ═══════════════════════════════════════════════════════════════════════════ */
 
 .parole-active {
@@ -530,10 +471,6 @@ html[data-transition="langue"]::view-transition-new(root) {
   --parole-vide: color-mix(in oklch, var(--muted-foreground) 55%, transparent);
   /* Repli des navigateurs sans découpe de fond : du texte lisible, sans effet. */
   color: var(--parole-remplie);
-}
-
-.dark .parole-active {
-  --parole-remplie: #ffffff;
 }
 
 @supports (-webkit-background-clip: text) or (background-clip: text) {
@@ -544,200 +481,8 @@ html[data-transition="langue"]::view-transition-new(root) {
   }
 }
 
-/* Repère de défilement du hero.
-
-   Ces deux boucles sont en CSS et non en JS : elles tournent en permanence, et
-   une animation compositée ne coûte rien alors qu'une boucle framer-motion
-   réveille le fil principal à chaque frame pour deux propriétés triviales.
-
-   Aucun `animation-fill-mode` : c'est ce qui fait dégrader proprement sous
-   `prefers-reduced-motion`. La règle globale plus bas ramène la durée à 0,01 ms
-   sur une seule itération ; sans fill-mode, l'élément retombe alors sur son
-   style de base, point visible en haut de la coque, plutôt que de se figer sur
-   la dernière frame où il est transparent. */
-
-@keyframes molette-defilement {
-  0%,
-  8% {
-    opacity: 0;
-    transform: translateY(0);
-  }
-  25%,
-  70% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-}
-
-@keyframes chevron-defilement {
-  0%,
-  100% {
-    opacity: 0.45;
-    transform: translateY(0);
-  }
-  50% {
-    opacity: 1;
-    transform: translateY(7px);
-  }
-}
-
-.molette-animee {
-  animation: molette-defilement 1.9s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-}
-
-.chevron-anime {
-  animation: chevron-defilement 1.6s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-}
-
 /* ═══════════════════════════════════════════════════════════════════════════
-   Attentes et petites finitions
-
-   Toutes ces animations sont sans `animation-fill-mode`, comme le repère de
-   défilement : sous `prefers-reduced-motion`, la règle globale plus bas les
-   réduit à une itération instantanée et l'élément retombe sur son style de
-   base, qui reste lisible à l'arrêt.
-   ═══════════════════════════════════════════════════════════════════════════ */
-
-/* En couche `components` : un utilitaire posé sur l'élément garde la main. */
-@layer components {
-  /* Chargeur : trois points en `currentColor`, qui s'allument l'un après l'autre.
-     Il remplace le cercle tournant générique de Lucide : il prend la couleur et
-     la taille du texte qui l'entoure, comme une ellipse « … » qui respire. À
-     l'arrêt, les trois points restent pleins. */
-  .chargeur {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.22em;
-  }
-
-  .chargeur > span {
-    width: 0.3em;
-    height: 0.3em;
-    border-radius: 9999px;
-    background-color: currentColor;
-    animation: chargeur-point 1s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-  }
-
-  .chargeur > span:nth-child(2) {
-    animation-delay: 0.15s;
-  }
-
-  .chargeur > span:nth-child(3) {
-    animation-delay: 0.3s;
-  }
-
-  @keyframes chargeur-point {
-    0%,
-    80%,
-    100% {
-      opacity: 0.3;
-      transform: scale(0.75);
-    }
-    40% {
-      opacity: 1;
-      transform: scale(1);
-    }
-  }
-
-  /* Squelette : un reflet qui balaie la forme de gauche à droite, à la place du
-     clignotement uniforme de shadcn. Le reflet est un pseudo-élément déplacé par
-     `transform` : rien n'est repeint pendant l'animation. Il éclaircit dans les
-     deux thèmes : vers le fond sur le thème clair, vers le texte sur le sombre. */
-  .squelette {
-    position: relative;
-    overflow: hidden;
-  }
-
-  .squelette::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    transform: translateX(-100%);
-    background: linear-gradient(90deg, transparent, color-mix(in oklch, var(--background) 65%, transparent), transparent);
-    animation: squelette-reflet 1.6s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-  }
-
-  .dark .squelette::after {
-    background: linear-gradient(90deg, transparent, color-mix(in oklch, var(--foreground) 7%, transparent), transparent);
-  }
-
-  @keyframes squelette-reflet {
-    to {
-      transform: translateX(100%);
-    }
-  }
-
-  /* Relais de flèche des appels à l'action : au survol, la flèche file vers la
-     droite et sa jumelle entre par la gauche. Le bouton ne bouge pas, seule
-     l'icône indique la direction. */
-  .fleche-relais {
-    display: inline-grid;
-    overflow: hidden;
-  }
-
-  .fleche-relais > * {
-    grid-area: 1 / 1;
-    transition: transform 320ms cubic-bezier(0.23, 1, 0.32, 1);
-  }
-
-  .fleche-relais > :last-child {
-    transform: translateX(-150%);
-  }
-
-  :focus-visible > .fleche-relais > :first-child {
-    transform: translateX(150%);
-  }
-
-  :focus-visible > .fleche-relais > :last-child {
-    transform: translateX(0);
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    :hover > .fleche-relais > :first-child {
-      transform: translateX(150%);
-    }
-    :hover > .fleche-relais > :last-child {
-      transform: translateX(0);
-    }
-  }
-
-  /* Soulignement des liens texte : un filet sable se trace depuis la gauche au
-     survol et repart par la droite. `scaleX` plutôt que `width` : la transition
-     reste sur le compositeur. */
-  .lien-souligne {
-    position: relative;
-  }
-
-  .lien-souligne::after {
-    content: "";
-    position: absolute;
-    inset-inline: 0;
-    bottom: -2px;
-    height: 1px;
-    background-color: var(--accent);
-    transform: scaleX(0);
-    transform-origin: right;
-    transition: transform 260ms cubic-bezier(0.23, 1, 0.32, 1);
-  }
-
-  .lien-souligne:focus-visible::after {
-    transform: scaleX(1);
-    transform-origin: left;
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .lien-souligne:hover::after {
-      transform: scaleX(1);
-      transform-origin: left;
-    }
-  }
-}
-
-/* ═══════════════════════════════════════════════════════════════════════════
-   Transition de thème (respecte prefers-reduced-motion)
+   Transition de thème et réduction des animations
    ═══════════════════════════════════════════════════════════════════════════ */
 
 @media (prefers-reduced-motion: no-preference) {
@@ -745,8 +490,7 @@ html[data-transition="langue"]::view-transition-new(root) {
   .theme-fade {
     transition:
       background-color 220ms cubic-bezier(0.2, 0.9, 0.2, 1),
-      color 220ms cubic-bezier(0.2, 0.9, 0.2, 1),
-      border-color 220ms cubic-bezier(0.2, 0.9, 0.2, 1);
+      color 220ms cubic-bezier(0.2, 0.9, 0.2, 1);
   }
 }
 
@@ -760,27 +504,6 @@ html[data-transition="langue"]::view-transition-new(root) {
   }
 }
 
-/* ═══════════════════════════════════════════════════════════════════════════
-   Barre de défilement
-   ═══════════════════════════════════════════════════════════════════════════ */
-
-::-webkit-scrollbar {
-  width: 8px;
-}
-
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-::-webkit-scrollbar-thumb {
-  background: color-mix(in oklch, var(--foreground) 22%, transparent);
-  border-radius: 4px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: color-mix(in oklch, var(--foreground) 38%, transparent);
-}
-
 html {
-  scrollbar-color: color-mix(in oklch, var(--foreground) 22%, transparent) transparent;
+  scrollbar-color: color-mix(in oklch, var(--foreground) 40%, transparent) transparent;
 }
