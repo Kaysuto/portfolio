@@ -1,6 +1,6 @@
 import { HeroSection } from "@/components/HeroSection"
 import { useEffect } from "react"
-import { AboutSection, StackSection, ProjectsSection, LoisirsSection, ContactSection, Suspense, AboutSectionSkeleton, StackSectionSkeleton, ProjectsSectionSkeleton, LoisirsSectionSkeleton, ContactSectionSkeleton } from "@/components/LazyComponents"
+import { AboutSection, StackSection, ProjectsSection, LoisirsSection, ContactSection, Suspense, SectionSkeleton } from "@/components/LazyComponents"
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { useLangue } from "@/lib/langue";
 
@@ -40,19 +40,19 @@ export function PortfolioApp() {
   return (
     <div className="relative">
       <HeroSection />
-      <Suspense fallback={<AboutSectionSkeleton />}>
+      <Suspense fallback={<SectionSkeleton />}>
         <AboutSection />
       </Suspense>
-      <Suspense fallback={<StackSectionSkeleton />}>
+      <Suspense fallback={<SectionSkeleton />}>
         <StackSection />
       </Suspense>
-      <Suspense fallback={<ProjectsSectionSkeleton />}>
+      <Suspense fallback={<SectionSkeleton />}>
         <ProjectsSection />
       </Suspense>
-      <Suspense fallback={<LoisirsSectionSkeleton />}>
+      <Suspense fallback={<SectionSkeleton />}>
         <LoisirsSection />
       </Suspense>
-      <Suspense fallback={<ContactSectionSkeleton />}>
+      <Suspense fallback={<SectionSkeleton />}>
         <ContactSection />
       </Suspense>
       

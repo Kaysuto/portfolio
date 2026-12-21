@@ -2,17 +2,15 @@ import type { Bilingue } from "@/lib/langue"
 
 export type Tech = {
   name: string
-  slug: string
   url: string
-  iconUrl?: string
 }
 
 export type Strate = {
   id: string
   title: Bilingue
-  /** Une ligne de contexte, dépliée au survol de la strate. */
+  /** Une ligne de contexte, sous le titre de la strate. */
   resume: Bilingue
-  /** Les cinq premières servent d'aperçu sur la carte de la couche ; le reste s'affiche à l'ouverture. */
+  /** Les cinq premières sont les principales : elles s'affichent en plus grand. */
   techs: Tech[]
 }
 
@@ -31,20 +29,20 @@ export const STRATES: Strate[] = [
       en: "My interfaces, from websites to desktop apps, with their animations and tests.",
     },
     techs: [
-      { name: "React", slug: "react", url: "https://react.dev" },
-      { name: "TypeScript", slug: "typescript", url: "https://www.typescriptlang.org" },
-      { name: "Next.js", slug: "nextdotjs", url: "https://nextjs.org" },
-      { name: "Tailwind CSS", slug: "tailwindcss", url: "https://tailwindcss.com" },
-      { name: "Tauri", slug: "tauri", url: "https://tauri.app" },
-      { name: "Vue.js", slug: "vuedotjs", url: "https://vuejs.org" },
-      { name: "TanStack", slug: "tanstack", url: "https://tanstack.com" },
-      { name: "Framer Motion", slug: "framer", url: "https://motion.dev" },
-      { name: "Vite", slug: "vite", url: "https://vite.dev" },
-      { name: "Zod", slug: "zod", url: "https://zod.dev" },
-      { name: "Tiptap", slug: "tiptap", url: "https://tiptap.dev", iconUrl: "https://avatars.githubusercontent.com/u/16939337?s=48&v=4" },
-      { name: "Vitest", slug: "vitest", url: "https://vitest.dev" },
-      { name: "Playwright", slug: "playwright", url: "https://playwright.dev", iconUrl: "https://playwright.dev/img/playwright-logo.svg" },
-      { name: "shadcn/ui", slug: "shadcnui", url: "https://ui.shadcn.com" },
+      { name: "React", url: "https://react.dev" },
+      { name: "TypeScript", url: "https://www.typescriptlang.org" },
+      { name: "Next.js", url: "https://nextjs.org" },
+      { name: "Tailwind CSS", url: "https://tailwindcss.com" },
+      { name: "Tauri", url: "https://tauri.app" },
+      { name: "Vue.js", url: "https://vuejs.org" },
+      { name: "TanStack", url: "https://tanstack.com" },
+      { name: "Framer Motion", url: "https://motion.dev" },
+      { name: "Vite", url: "https://vite.dev" },
+      { name: "Zod", url: "https://zod.dev" },
+      { name: "Tiptap", url: "https://tiptap.dev" },
+      { name: "Vitest", url: "https://vitest.dev" },
+      { name: "Playwright", url: "https://playwright.dev" },
+      { name: "shadcn/ui", url: "https://ui.shadcn.com" },
     ],
   },
   {
@@ -55,25 +53,25 @@ export const STRATES: Strate[] = [
       en: "The APIs, databases, payments and bots that keep my projects running.",
     },
     techs: [
-      { name: "Node.js", slug: "nodedotjs", url: "https://nodejs.org" },
-      { name: "Rust", slug: "rust", url: "https://www.rust-lang.org" },
-      { name: "Supabase", slug: "supabase", url: "https://supabase.com/", iconUrl: "https://i.imgur.com/xEZuSit.png" },
-      { name: "PostgreSQL", slug: "postgresql", url: "https://www.postgresql.org" },
-      { name: "Stripe", slug: "stripe", url: "https://stripe.com" },
-      { name: "Python", slug: "python", url: "https://www.python.org" },
-      { name: "Sockets", slug: "sockets", url: "https://docs.python.org/fr/3/library/socket.html", iconUrl: "/icons/sockets.svg" },
-      { name: "Better Auth", slug: "betterauth", url: "https://www.better-auth.com", iconUrl: "https://avatars.githubusercontent.com/u/170741193?s=48&v=4" },
-      { name: "Vercel", slug: "vercel", url: "https://vercel.com" },
-      { name: "Cloudflare", slug: "cloudflare", url: "https://www.cloudflare.com" },
-      { name: "Cloudflare Workers", slug: "cloudflareworkers", url: "https://workers.cloudflare.com" },
-      { name: "Infomaniak", slug: "infomaniak", url: "https://www.infomaniak.com" },
-      { name: "Brevo", slug: "brevo", url: "https://www.brevo.com" },
-      { name: "Discord.js", slug: "discorddotjs", url: "https://discord.js.org" },
-      { name: "MySQL", slug: "mysql", url: "https://www.mysql.com" },
-      { name: "Redis", slug: "redis", url: "https://redis.io" },
-      { name: "Drizzle ORM", slug: "drizzle", url: "https://orm.drizzle.team" },
-      { name: "Caching", slug: "caching", url: "https://developer.mozilla.org/fr/docs/Web/HTTP/Guides/Caching", iconUrl: "/icons/caching.svg" },
-      { name: "Search Indexing", slug: "searchindexing", url: "https://www.meilisearch.com", iconUrl: "/icons/search-indexing.svg" },
+      { name: "Node.js", url: "https://nodejs.org" },
+      { name: "Rust", url: "https://www.rust-lang.org" },
+      { name: "Supabase", url: "https://supabase.com/" },
+      { name: "PostgreSQL", url: "https://www.postgresql.org" },
+      { name: "Stripe", url: "https://stripe.com" },
+      { name: "Python", url: "https://www.python.org" },
+      { name: "Sockets", url: "https://docs.python.org/fr/3/library/socket.html" },
+      { name: "Better Auth", url: "https://www.better-auth.com" },
+      { name: "Vercel", url: "https://vercel.com" },
+      { name: "Cloudflare", url: "https://www.cloudflare.com" },
+      { name: "Cloudflare Workers", url: "https://workers.cloudflare.com" },
+      { name: "Infomaniak", url: "https://www.infomaniak.com" },
+      { name: "Brevo", url: "https://www.brevo.com" },
+      { name: "Discord.js", url: "https://discord.js.org" },
+      { name: "MySQL", url: "https://www.mysql.com" },
+      { name: "Redis", url: "https://redis.io" },
+      { name: "Drizzle ORM", url: "https://orm.drizzle.team" },
+      { name: "Caching", url: "https://developer.mozilla.org/fr/docs/Web/HTTP/Guides/Caching" },
+      { name: "Search Indexing", url: "https://www.meilisearch.com" },
     ],
   },
   {
@@ -84,19 +82,19 @@ export const STRATES: Strate[] = [
       en: "The servers I set up and secure, the containers, and the CI that deploys it all.",
     },
     techs: [
-      { name: "Linux", slug: "linux", url: "https://www.linux.org" },
-      { name: "Docker", slug: "docker", url: "https://www.docker.com" },
-      { name: "GitHub Actions", slug: "githubactions", url: "https://github.com/features/actions" },
-      { name: "Nginx", slug: "nginx", url: "https://nginx.org" },
-      { name: "Proxmox", slug: "proxmox", url: "https://www.proxmox.com/", iconUrl: "https://i.imgur.com/TvQIvQ1.png" },
-      { name: "Apache", slug: "apache", url: "https://httpd.apache.org" },
-      { name: "Fail2Ban", slug: "fail2ban", url: "https://www.fail2ban.org", iconUrl: "https://avatars.githubusercontent.com/u/1087378?s=48&v=4" },
-      { name: "VMware", slug: "vmware", url: "https://www.vmware.com" },
-      { name: "Nomachine", slug: "nomachine", url: "https://www.nomachine.com", iconUrl: "https://i.imgur.com/zLq6xEm.png" },
-      { name: "Nexterm", slug: "nexterm", url: "https://nexterm.dev", iconUrl: "https://raw.githubusercontent.com/gnmyt/Nexterm/main/client/public/assets/img/favicon.svg" },
-      { name: "XPipe", slug: "xpipe", url: "https://xpipe.io", iconUrl: "https://avatars.githubusercontent.com/u/93734037?s=48&v=4" },
-      { name: "WinSCP", slug: "winscp", url: "https://winscp.net", iconUrl: "https://avatars.githubusercontent.com/u/39923081?s=48&v=4" },
-      { name: "YAML", slug: "yaml", url: "https://yaml.org/" },
+      { name: "Linux", url: "https://www.linux.org" },
+      { name: "Docker", url: "https://www.docker.com" },
+      { name: "GitHub Actions", url: "https://github.com/features/actions" },
+      { name: "Nginx", url: "https://nginx.org" },
+      { name: "Proxmox", url: "https://www.proxmox.com/" },
+      { name: "Apache", url: "https://httpd.apache.org" },
+      { name: "Fail2Ban", url: "https://www.fail2ban.org" },
+      { name: "VMware", url: "https://www.vmware.com" },
+      { name: "Nomachine", url: "https://www.nomachine.com" },
+      { name: "Nexterm", url: "https://nexterm.dev" },
+      { name: "XPipe", url: "https://xpipe.io" },
+      { name: "WinSCP", url: "https://winscp.net" },
+      { name: "YAML", url: "https://yaml.org/" },
     ],
   },
 ]
