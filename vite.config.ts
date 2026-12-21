@@ -59,9 +59,9 @@ export default defineConfig({
     hmr: {
       overlay: false
     },
-    // Nécessaire pour les partages réseau (UNC paths)
+    // Ne jamais repasser `strict` à false : Vite ignore alors aussi sa liste d'exclusion
+    // et sert `.env.local` ou n'importe quel fichier du disque (`/@fs/…`).
     fs: {
-      strict: false,
       allow: [projectRoot]
     },
     watch: {
