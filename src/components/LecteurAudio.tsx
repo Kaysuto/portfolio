@@ -44,13 +44,7 @@ const formaterTemps = (secondes: number) => {
   return `${m}:${String(s).padStart(2, "0")}`
 }
 
-/**
- * Pochette de la piste, avec repli sur son monogramme.
- *
- * L'échec est mémorisé par identifiant de piste plutôt que par un booléen
- * remis à zéro dans un effet : changer de titre suffit à réessayer, et un
- * fichier manquant ne laisse jamais l'icône d'image cassée du navigateur.
- */
+/** Pochette de la piste, ou monogramme. L'échec est mémorisé par piste : changer de titre suffit à réessayer. */
 function Pochette({ piste }: { piste: Piste }) {
   const [pisteEnEchec, setPisteEnEchec] = useState<string | null>(null)
 
@@ -76,14 +70,7 @@ function Pochette({ piste }: { piste: Piste }) {
   )
 }
 
-/**
- * Mots d'un vers, dans l'ordre où ils seront allumés.
- *
- * Le découpage vient du fichier quand il est horodaté au mot, pour que les
- * `<span>` rendus correspondent un pour un aux fenêtres de `fenetresDesMots`.
- * Un vers absent rend une espace insécable de garde : la zone de paroles ne
- * doit pas changer de hauteur entre deux phrases.
- */
+/** Mots d'un vers, un pour un avec `fenetresDesMots`. Sans vers, une espace insécable garde la hauteur de la zone. */
 function decouperEnMots(ligne: LigneParole | undefined): string[] {
   if (ligne?.mots?.length) return ligne.mots.map((mot) => mot.texte)
   const texte = ligne?.texte?.trim()
@@ -92,16 +79,7 @@ function decouperEnMots(ligne: LigneParole | undefined): string[] {
   return texte ? texte.split(/\s+/) : [" "]
 }
 
-/**
- * La platine : un îlot flottant en bas à gauche, du même vocabulaire que la
- * barre de navigation et le pied de page (`surface-flottante`, coins arrondis,
- * filet d'accent sur l'arête). Replié, il tient en une ligne ; déplié, il
- * ouvre pochette, molette de lecture, volume et sommaire des pistes.
- *
- * Le composant est monté par `Layout`, au-dessus des routes : c'est ce qui
- * permet à un morceau de continuer pendant qu'on passe de l'accueil au CV. Le
- * remonter à l'intérieur d'une page couperait le son à chaque navigation.
- */
+/** Lecteur flottant en bas à gauche. Monté par `Layout`, au-dessus des routes : la musique continue d'une page à l'autre. */
 function Platine() {
   const [etatInitial] = useState(lireEtat)
   const [index, setIndex] = useState(etatInitial.index)
@@ -114,12 +92,7 @@ function Platine() {
   const [erreur, setErreur] = useState(false)
   // Lecture demandée mais données pas encore arrivées (premier clic, piste suivante, saut dans la piste).
   const [enAttente, setEnAttente] = useState(false)
-  /*
-    Les paroles sont mémorisées avec l'identifiant de leur piste plutôt que
-    remises à zéro à chaque changement de titre : ça évite un rendu
-    intermédiaire, et surtout une réponse arrivée en retard ne peut pas coller
-    les paroles d'un morceau sur un autre.
-  */
+  /* Gardées avec l'identifiant de leur piste : une réponse en retard ne s'affiche pas sur un autre morceau. */
   const [parolesChargees, setParolesChargees] = useState<{
     id: string
     contenu: Paroles
@@ -152,13 +125,7 @@ function Platine() {
     if (audio) audio.volume = muet ? 0 : volume
   }, [volume, muet])
 
-  /*
-    Le graphe Web Audio n'existe qu'à partir de la première lecture : le
-    construire au montage créerait un `AudioContext` suspendu chez tous les
-    visiteurs, y compris ceux qui n'appuieront jamais sur lecture. Il doit être
-    (ré)activé dans le geste de l'utilisateur, sans quoi Chrome le laisse
-    suspendu et l'égaliseur reste plat.
-  */
+  /* Créé à la première lecture, dans le geste de l'utilisateur : sinon Chrome laisse l'`AudioContext` suspendu. */
   const activerGraphe = useCallback(async () => {
     const audio = refAudio.current
     if (!audio) return
@@ -216,12 +183,7 @@ function Platine() {
     setIndex(cible)
   }, [])
 
-  /*
-    Changement de piste : `<audio src>` étant piloté par React, le navigateur
-    recharge la source tout seul. Il ne reste qu'à relancer si on était déjà en
-    lecture — et surtout à ne rien lancer au montage, où `enLecture` est faux :
-    aucune lecture automatique, ni ici ni ailleurs.
-  */
+  /* Changement de piste : relancer seulement si on était en lecture. Jamais de lecture automatique au montage. */
   useEffect(() => {
     const audio = refAudio.current
     if (!audio || !enLecture) return
@@ -231,18 +193,8 @@ function Platine() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [index])
 
-  /*
-    Égaliseur.
-
-    Il remplace la note du bouton rond pendant la lecture : trois barres larges
-    dans 20 px, une silhouette qu'on reconnaît du coin de l'œil, ce qui est
-    tout ce qu'on demande à un témoin de lecture.
-
-    Chaque barre moyenne une bande de fréquences au lieu d'échantillonner un
-    seul bin — sans cette moyenne, la barre sautait au gré d'une harmonique
-    isolée. Et l'effet dessine aussi l'état au repos : sans lui, la dernière
-    image restait figée à l'écran après une pause.
-  */
+  /* Égaliseur : chaque barre moyenne une bande de fréquences, un seul bin sauterait trop.
+     L'état au repos est dessiné aussi, sinon la dernière image resterait figée après une pause. */
   useEffect(() => {
     const canvas = refCanvas.current
     if (!canvas) return
@@ -317,11 +269,7 @@ function Platine() {
     return () => cancelAnimationFrame(image)
   }, [enLecture, mouvementReduit])
 
-  /*
-    Paroles : le `.lrc` n'est chargé qu'à l'arrivée sur la piste, et la requête
-    est annulée si on change de titre avant la fin — sinon deux réponses en vol
-    peuvent se croiser et afficher les paroles du morceau précédent.
-  */
+  /* `.lrc` chargé à l'arrivée sur la piste, et requête annulée si on change de titre avant la fin. */
   useEffect(() => {
     const fichier = piste.paroles
     if (!fichier) return
@@ -352,26 +300,8 @@ function Platine() {
     })
   }, [rangParole, mouvementReduit])
 
-  /*
-    Synchronisation des paroles.
-
-    Le rang de la ligne était calculé depuis l'état `temps`, mis à jour par
-    l'événement `timeupdate` — soit environ quatre fois par seconde. Sur du
-    karaoké, un quart de seconde de retard se voit. Cette boucle lit
-    `currentTime` à chaque image : elle ne déclenche un rendu que lorsque la
-    ligne change, et écrit le remplissage directement sur le nœud.
-
-    Elle ne tourne que panneau ouvert et paroles horodatées ; en pause, la
-    lecture de `currentTime` est stable, donc rien ne bouge et aucun rendu
-    n'est déclenché — mais un déplacement dans la piste reste suivi.
-
-    Le remplissage est écrit mot par mot, et non en un seul dégradé sur le vers.
-    Un dégradé horizontal s'étale sur toute la boîte : dès qu'un vers passe à la
-    ligne dans un quai de 19 rem, la fin de la deuxième ligne s'allume avant le
-    milieu de la première. Mot par mot, le balayage suit le texte où qu'il
-    retombe — et il suit l'horodatage du fichier plutôt qu'une cadence
-    théorique, ce qui est tout l'intérêt d'un `.lrc` horodaté au mot.
-  */
+  /* Synchronisation lue à chaque image : `timeupdate` (4 fois par seconde) se voit sur du karaoké.
+     Le remplissage se fait mot par mot : un dégradé sur tout le vers serait faux dès qu'il passe à la ligne. */
   useEffect(() => {
     if (!ouvert || !paroles.synchronise) return
     const audio = refAudio.current
@@ -469,11 +399,7 @@ function Platine() {
       className="fixed left-3 md:left-4 md:!bottom-5 z-30"
       style={{ bottom: "calc(env(safe-area-inset-bottom, 0px) + 5.75rem)" }}
     >
-      {/*
-        Le panneau complet (pochette, paroles, réglages, liste) est une carte
-        posée au-dessus de la pastille : il s'ouvre depuis elle, coin bas
-        gauche, sans que la pastille change de taille.
-      */}
+      {/* Panneau complet, ouvert au-dessus de la pastille. */}
       <AnimatePresence initial={false}>
         {ouvert && (
           <motion.div
@@ -504,16 +430,7 @@ function Platine() {
                   </div>
                 </div>
 
-                {/*
-                  Toutes les paroles, comme sur Spotify : la ligne en cours en
-                  clair et centrée, les passées atténuées, les suivantes plus
-                  encore. Un clic sur une ligne y amène la lecture, ce qui
-                  permet aussi de vérifier la synchronisation vers par vers.
-
-                  `aria-live` est volontairement à « off » : une phrase relue par
-                  le lecteur d'écran toutes les quatre secondes rendrait le reste
-                  du site inaudible.
-                */}
+                {/* Un clic sur une ligne y amène la lecture. `aria-live` à « off » : relire chaque vers couvrirait le reste du site. */}
                 {paroles.lignes.length > 0 && (
                   <div className="mt-4 border-t border-border/60 pt-3" aria-live="off">
                     {paroles.synchronise ? (
@@ -546,11 +463,7 @@ function Platine() {
                                 )}
                               >
                                 {enCours ? (
-                                  /*
-                                    Un `<span>` par mot : la boucle de
-                                    synchronisation les allume un à un, en suivant
-                                    les repères du fichier quand il en porte.
-                                  */
+                                  /* Un `<span>` par mot, allumé par la boucle de synchronisation. */
                                   <span ref={refLigneActive}>
                                     {decouperEnMots(ligne).map((mot, rangMot, tous) => (
                                       <span key={`${rangMot}-${mot}`} className="parole-active">
@@ -567,11 +480,7 @@ function Platine() {
                         </div>
                       </div>
                     ) : (
-                      /*
-                        Sans horodatage, impossible de suivre la piste : le texte
-                        est rendu en bloc défilant, à lire à son rythme. Le dire
-                        évite de laisser croire que la synchronisation est en panne.
-                      */
+                      /* Sans horodatage : texte défilant, et on le dit pour ne pas faire croire à une panne. */
                       <>
                         <p className="mb-1.5 text-xs text-muted-foreground">
                           {t("Paroles non synchronisées", "Unsynced lyrics")}
@@ -702,11 +611,7 @@ function Platine() {
         )}
       </AnimatePresence>
 
-      {/*
-        Fermé, le lecteur n'est qu'un bouton rond : une note de musique, qui
-        devient un petit égaliseur pendant la lecture. Il ouvre le panneau,
-        où se trouvent lecture, réglages et liste des pistes.
-      */}
+      {/* Fermé : un bouton rond, qui devient un égaliseur pendant la lecture. */}
       <motion.button
         type="button"
         onClick={() => setOuvert((precedent) => !precedent)}
@@ -743,12 +648,7 @@ function Platine() {
         onPlaying={() => setEnAttente(false)}
         onTimeUpdate={(evenement) => setTemps(evenement.currentTarget.currentTime)}
         onLoadedMetadata={(evenement) => setDuree(evenement.currentTarget.duration)}
-        /*
-          Fin de piste : on enchaîne sur la suivante (la dernière boucle sur la
-          première). L'élément a déjà émis « pause » juste avant « ended », ce
-          qui a remis `enLecture` à faux : on le relève ici, sinon l'effet de
-          changement de piste ne relancerait pas la lecture.
-        */
+        /* « pause » arrive juste avant « ended » et coupe `enLecture` : on le relève pour enchaîner. */
         onEnded={() => {
           if (PLAYLIST.length > 1) {
             setEnLecture(true)
@@ -766,10 +666,7 @@ function Platine() {
   )
 }
 
-/**
- * Sans piste déclarée dans `src/data/musique.ts`, il n'y a rien à écouter : le
- * lecteur ne rend rien plutôt que d'occuper un coin de l'écran pour du vide.
- */
+/** Rien à afficher sans piste dans `src/data/musique.ts`. */
 export function LecteurAudio() {
   if (PLAYLIST.length === 0) return null
   return <Platine />

@@ -7,11 +7,7 @@ import { Chargeur } from "@/components/ui/chargeur"
 import { avisDisponibles, envoyerAvis, lireResumeAvis, memoriserNote, noteDejaDonnee, type ResumeAvis } from "@/lib/avis"
 import { cn } from "@/lib/utils"
 
-/**
- * « Ton avis sur le portfolio ? » : cinq étoiles, un clic suffit, pas de
- * commentaire. La moyenne et le nombre d'avis s'affichent à côté. Une note par
- * navigateur ; ensuite les étoiles restent sur la note donnée.
- */
+/** Note en cinq étoiles, sans commentaire, une fois par navigateur. */
 export function AvisPortfolio() {
   const { langue, t } = useLangue()
   const [noteDonnee, setNoteDonnee] = useState<number | null>(noteDejaDonnee)

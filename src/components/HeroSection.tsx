@@ -28,7 +28,6 @@ const TEXTES_ANIMES: Bilingue[] = [
   { fr: "publie de l'open source", en: "ship open source" },
   { fr: "dépanne postes et réseaux", en: "fix computers and networks" },
   { fr: "branche des objets connectés", en: "wire up IoT devices" },
-  { fr: "fais d'une idée un produit", en: "turn ideas into products" },
 ]
 
 /** Le projet mis en avant : le premier de la liste, celui qui ouvre la section Projets. */
@@ -62,11 +61,7 @@ function Tuile({ children, className }: { children: ReactNode; className?: strin
   )
 }
 
-/**
- * Ce que je fais, un mot à la fois : le mot sort par le haut en se floutant, le
- * suivant monte du bas, et la pastille prend la largeur du nouveau mot.
- * À monter avec `key={langue}` : changer de langue repart du premier.
- */
+/** Les actions de `TEXTES_ANIMES`, une à la fois. À monter avec `key={langue}` pour repartir de la première. */
 function MotTournant() {
   const { l } = useLangue()
   const [index, setIndex] = useState(0)
@@ -192,11 +187,8 @@ function Bienvenue({ className }: { className?: string }) {
 type Etoile = { x: number; y: number; taille: number; duree: string; delai: string }
 
 /**
- * Les deux cadrages de la scène. Repères en % de l'image : lueur de la
- * lanterne (centre et largeur), étoile filante (point de départ), étoiles.
- * - « carte » : image verticale 1080×1920, dans une tuile (mobile).
- * - « fond » : image large 2400×1350, en fond du hero (grand écran), le
- *   personnage dans le coin haut droit laissé libre par le bento.
+ * Repères en % de l'image : lanterne, étoile filante, étoiles.
+ * « carte » : image 1080×1920 (mobile). « fond » : image 2400×1350, en fond du hero (grand écran).
  */
 const CADRAGES: Record<"carte" | "fond", { prefixe: string; format: string; lanterne: { x: number; y: number; largeur: number }; filante: { x: number; y: number }; etoiles: Etoile[] }> = {
   carte: {
@@ -252,12 +244,8 @@ function Plan({ src }: { src: string }) {
 }
 
 /**
- * Le personnage assis au bord d'une falaise, une lanterne à côté de lui, façon
- * fond d'écran minimaliste. Deux plans (ciel, falaise et personnage) glissent à
- * des vitesses différentes vers le curseur et, en fond du hero, au défilement ;
- * la lanterne vacille et, la nuit, les étoiles scintillent et une étoile
- * filante passe de temps en temps. Sous « réduire les animations », la scène
- * est fixe.
+ * La scène de la falaise : deux plans en parallaxe, lanterne qui vacille, étoiles la nuit.
+ * Fixe sous « réduire les animations ».
  */
 function SceneLanterne({
   cadrage,
@@ -353,11 +341,7 @@ function SceneLanterne({
   )
 }
 
-/**
- * Fondu du bas, en masque plutôt qu'en dégradé vers `bg-background` : le fond du
- * hero devient transparent et laisse voir le grain de la page, comme À propos.
- * Pas de marche visible à la jonction.
- */
+/** Masque plutôt que dégradé vers `bg-background` : le grain de la page reste visible à la jonction. */
 const FONDU_BAS =
   "[mask-image:linear-gradient(to_bottom,#000_calc(100%_-_10rem),transparent)] md:[mask-image:linear-gradient(to_bottom,#000_calc(100%_-_18rem),transparent)]"
 
@@ -434,7 +418,7 @@ export function HeroSection() {
         <motion.div variants={tuile} className="max-w-xl border-t border-border/60 pt-6">
           <div className="flex flex-wrap items-center gap-x-5 gap-y-3 text-sm text-muted-foreground">
             <Horloge />
-            {/* Projet phare : mène droit à son étude de cas */}
+            {/* Projet phare : mène à sa page */}
             {PROJET_PHARE && (
               <button
                 type="button"

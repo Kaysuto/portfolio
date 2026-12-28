@@ -5,11 +5,7 @@ import { cn } from "@/lib/utils"
 import { useLangue } from "@/lib/langue"
 
 interface ThemeControllerProps {
-  /**
-   * `icone` : pastille carrée de l'îlot desktop.
-   * `onglet` : même gabarit que les entrées de la barre mobile du bas, pour que
-   * le bouton s'y fonde au lieu d'y flotter.
-   */
+  /** `icone` pour la barre du haut, `onglet` pour celle du bas sur mobile. */
   variante?: "icone" | "onglet"
 }
 
@@ -52,11 +48,7 @@ export function ThemeController({ variante = "icone" }: ThemeControllerProps) {
         className="relative w-full h-16 flex flex-col items-center justify-center gap-1.5 px-1 text-muted-foreground"
       >
         <span className="relative z-10 w-[20px] h-[20px]">{iconeAnimee("w-[20px] h-[20px]")}</span>
-        {/*
-          Libellé fixe et non « Clair »/« Sombre » : la barre garde six colonnes
-          de largeur égale, un libellé qui change de longueur à chaque bascule y
-          ferait respirer les voisins. L'état réel est porté par `aria-label`.
-        */}
+        {/* Libellé fixe pour garder la largeur de l'onglet ; l'état est dans `aria-label`. */}
         <span className="relative z-10 text-[11px] leading-none tracking-tight font-normal">
           {t("Thème", "Theme")}
         </span>

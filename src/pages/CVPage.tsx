@@ -121,7 +121,7 @@ const LANGUES: { langue: Bilingue; niveau: Bilingue }[] = [
 const CERTIFICATIONS = [
   {
     titre: "Introduction to Cybersecurity",
-    emetteur: "Cisco — Credly Badge",
+    emetteur: "Cisco, badge Credly",
     url: "https://www.credly.com/badges/f518dc90-cbd2-4ec2-95e6-b58a35119ffc/linked_in?t=tardcp",
     icon: ShieldCheck,
   },
@@ -249,7 +249,7 @@ const CVPage: React.FC = () => {
 
   return (
     <div className="relative mx-auto max-w-4xl px-6 pt-28 pb-24 lg:px-12 md:pt-32">
-      {/* ── Ouverture ──────────────────────────────────────────────────── */}
+      {/* Ouverture */}
       <header className="mb-20 md:mb-28">
         <motion.div
           initial={{ opacity: 0, x: -20 }}
@@ -298,9 +298,7 @@ const CVPage: React.FC = () => {
         </motion.div>
       </header>
 
-      {/* ── Le parcours : un chemin qui serpente à gauche et se dessine au
-          défilement, une étape par chapitre. Sous « réduire les animations »,
-          il est tracé d'emblée. ── */}
+      {/* Le parcours : un chemin tracé au défilement, une étape par chapitre. Tracé d'emblée sous « réduire les animations ». */}
       <div ref={parcoursRef} className="relative grid grid-cols-[3rem_minmax(0,1fr)] gap-x-4 md:gap-x-8">
         <svg
           aria-hidden="true"
@@ -339,7 +337,7 @@ const CVPage: React.FC = () => {
         </svg>
 
         <div className="col-start-2">
-          {/* ── Parcours professionnel ─────────────────────────────────── */}
+          {/* Parcours professionnel */}
           <Chapitre index={0} actif={etapeAtteinte(0)}>
             <ol className="space-y-10">
               {EXPERIENCES.map((experience) => (
@@ -362,7 +360,7 @@ const CVPage: React.FC = () => {
             </ol>
           </Chapitre>
 
-          {/* ── Compétences ────────────────────────────────────────────── */}
+          {/* Compétences */}
           <Chapitre index={1} actif={etapeAtteinte(1)}>
             <ul className="grid gap-x-8 gap-y-8 sm:grid-cols-2">
               {COMPETENCES.map(({ category, items, icon: Icone }) => (
@@ -383,7 +381,7 @@ const CVPage: React.FC = () => {
             </ul>
           </Chapitre>
 
-          {/* ── Formations ─────────────────────────────────────────────── */}
+          {/* Formations */}
           <Chapitre index={2} actif={etapeAtteinte(2)}>
             <ul className="space-y-6">
               {FORMATIONS.map(({ annee, intitule }) => (
@@ -398,7 +396,7 @@ const CVPage: React.FC = () => {
             </ul>
           </Chapitre>
 
-          {/* ── Certifications ─────────────────────────────────────────── */}
+          {/* Certifications */}
           <Chapitre index={3} actif={etapeAtteinte(3)}>
             <ul className="grid gap-4 sm:grid-cols-2">
               {CERTIFICATIONS.map(({ titre, emetteur, url, icon: Icone }) => (
@@ -425,7 +423,7 @@ const CVPage: React.FC = () => {
             </ul>
           </Chapitre>
 
-          {/* ── Langues ────────────────────────────────────────────────── */}
+          {/* Langues */}
           <Chapitre index={4} actif={etapeAtteinte(4)}>
             <ul className="flex flex-wrap gap-x-12 gap-y-6">
               {LANGUES.map(({ langue, niveau }) => (

@@ -1,16 +1,7 @@
 import { Skeleton } from "@/components/ui/skeleton"
 import { useLangue } from "@/lib/langue"
 
-/**
- * Attente commune aux routes chargées à la demande (/cv, /bio, /legal-notice).
- *
- * Le `fallback` de `Suspense` valait `null` : le temps que le chunk arrive,
- * `<main>` ne mesurait rien et le pied de page remontait se coller sous la
- * barre de navigation. Le squelette reprend donc la coque partagée par ces
- * pages — `min-h-screen`, mêmes marges verticales, même largeur de colonne —
- * pour que la hauteur soit réservée dès la première frame et que le contenu
- * réel s'y substitue sans décalage.
- */
+/** Attente des pages chargées à la demande. Réserve la hauteur, sinon le pied de page remonte sous la navbar. */
 export function SqueletteRoute() {
   const { t } = useLangue()
   return (
@@ -33,11 +24,7 @@ export function SqueletteRoute() {
             <Skeleton className="h-5 w-full max-w-md" />
           </div>
 
-          {/*
-            Trois bandes séparées par un filet : c'est le rythme commun au CV
-            (parcours, formation, outils) comme à la bio (une bande par
-            catégorie de liens).
-          */}
+          {/* Trois bandes, comme le CV et la bio. */}
           <div className="divide-y divide-border/60">
             {Array.from({ length: 3 }).map((_, index) => (
               <div key={index} className="flex flex-col items-center gap-6 py-10">

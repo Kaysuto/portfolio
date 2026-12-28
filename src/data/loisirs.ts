@@ -52,10 +52,8 @@ const anime = (nom: string, idAnilist: number, fichier: string, infos: InfosAnim
 })
 
 /**
- * Chiffres et titres relevés sur AniList (profil Kaysuto) en décembre 2026,
- * arrondis vers le bas pour ne pas vieillir trop vite. Les titres sont les
- * derniers notés 10/10, du plus récent au plus ancien ; FX Fighter Kurumi-chan
- * est cité dans la partie crypto et n'est donc pas répété ici.
+ * Relevés sur AniList en décembre 2026, arrondis vers le bas. Titres : les derniers notés 10/10,
+ * du plus récent au plus ancien, sauf FX Fighter Kurumi-chan, cité dans la partie crypto.
  */
 export const ANIMES: {
   texte: Bilingue
@@ -64,8 +62,8 @@ export const ANIMES: {
   titres: Anime[]
 } = {
   texte: {
-    fr: "Otaku, et je l'assume : l'essentiel de mon temps libre se partage entre les animés et le code. Plus des deux tiers de ce que je regarde, c'est de la fantasy, et la magie revient dans plus d'une série sur deux.",
-    en: "I'm an otaku and proud of it: most of my free time is split between anime and code. Over two thirds of what I watch is fantasy, and magic shows up in more than one series out of two.",
+    fr: "Je regarde beaucoup d'animés, surtout de la fantasy : plus des deux tiers de ma liste.",
+    en: "I watch a lot of anime, mostly fantasy: over two thirds of my list.",
   },
   profil: "https://anilist.co/user/Kaysuto/",
   chiffres: [
@@ -191,8 +189,8 @@ export const ANIMES: {
 
 export const JEUX: { texte: Bilingue; steam: Loisir; liste: Loisir[] } = {
   texte: {
-    fr: "Des mondes ouverts, des sagas que je termine en entier, et quelques jeux qui récompensent la régularité : un monde qu'on construit, un geste qu'on répète jusqu'à la précision.",
-    en: "Open worlds, series I play through from start to finish, and a few games that reward consistency: a world you build, a motion you repeat until it's precise.",
+    fr: "Des mondes ouverts, des sagas que je termine en entier, et du Minecraft et de l'osu! à côté.",
+    en: "Open worlds, series I play from start to finish, plus some Minecraft and osu! on the side.",
   },
   steam: {
     nom: "Steam",
@@ -319,8 +317,8 @@ export const JEUX: { texte: Bilingue; steam: Loisir; liste: Loisir[] } = {
 
 export const CRYPTO: { texte: Bilingue; parrainage: Parrainage; anime: Anime & { texte: Bilingue }; avertissement: Bilingue } = {
   texte: {
-    fr: "Ma conviction, c'est Ethereum, que je garde en bonne partie sur Base, la couche 2 de Coinbase, pour des frais bien plus bas. Ce que je garde sur la durée ne reste pas sur une plateforme : il est sur un portefeuille dont je tiens les clés.",
-    en: "My conviction is Ethereum, which I keep largely on Base, Coinbase's layer 2, for much lower fees. What I hold for the long run doesn't sit on a platform: it's in a wallet whose keys I own.",
+    fr: "Surtout de l'Ethereum, en bonne partie sur Base pour les frais plus bas. Ce que je garde longtemps est sur mon propre portefeuille, pas sur une plateforme.",
+    en: "Mostly Ethereum, much of it on Base for the lower fees. What I keep long term is in my own wallet, not on an exchange.",
   },
   parrainage: {
     nom: "Tangem",

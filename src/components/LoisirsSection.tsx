@@ -186,11 +186,7 @@ export function LoisirsSection() {
         variants={staggerContainer}
       >
         <SectionHeading
-          title={t("Hors du code", "Off the clock")}
-          lead={t(
-            "Ce qui m'occupe quand l'éditeur est fermé, et qui finit souvent par y revenir sous forme de projet.",
-            "What keeps me busy once the editor is closed, and often comes back to it as a project."
-          )}
+          title={t("Mes loisirs", "My hobbies")}
         />
 
         <motion.div variants={fadeInUp} className="mt-10">

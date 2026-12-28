@@ -29,7 +29,7 @@ export interface Project {
   image_alt?: Bilingue;
   /** Mis en avant en grand dans la section Projets. */
   phare?: boolean;
-  /** Captures en plus de `image_url`, affichées dans l'étude de cas. */
+  /** Captures en plus de `image_url`, affichées sur sa page. */
   galerie?: { src: string; alt: Bilingue }[];
 }
 
@@ -48,8 +48,8 @@ export const projects: Project[] = [
     title: 'Clover Launcher',
     accroche: { fr: 'Launcher Minecraft', en: 'Minecraft launcher' },
     description: {
-      fr: "Le launcher Minecraft tout-en-un de Clover Games. Comptes, instances, mods, modpacks et skins réunis dans une seule application, rapide et légère.",
-      en: "Clover Games' all-in-one Minecraft launcher. Accounts, instances, mods, modpacks and skins together in one fast, lightweight app.",
+      fr: "Le launcher Minecraft de Clover Games : comptes, instances, mods, modpacks et skins au même endroit.",
+      en: "Clover Games' Minecraft launcher: accounts, instances, mods, modpacks and skins in one place.",
     },
     points: [
       { fr: "Plusieurs comptes Microsoft, instances Vanilla, Fabric, Quilt, Forge et NeoForge", en: "Several Microsoft accounts, Vanilla, Fabric, Quilt, Forge and NeoForge instances" },

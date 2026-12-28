@@ -5,81 +5,23 @@ export type Piste = {
   artiste?: string
   /** Fichier servi depuis `public/`, chemin absolu : « /audio/ma-piste.mp3 ». */
   src: string
-  /**
-   * Pochette optionnelle, dans `public/pochettes/`. Sans elle — ou si le
-   * fichier est introuvable — le lecteur dessine le monogramme du titre.
-   * Une image carrée d'environ 320 px suffit : elle est affichée en 48 px.
-   */
+  /** Image carrée dans `public/pochettes/`, affichée en 48 px. Sans elle, le monogramme du titre. */
   pochette?: string
   /**
-   * Paroles synchronisées, au format LRC, dans `public/lyrics/` :
-   *
-   *   [00:12.30]Première phrase
-   *   [00:16.80]La suivante
-   *   [00:21.00]
-   *
-   * La ligne sans texte marque un silence — sans elle, la phrase précédente
-   * resterait affichée pendant tout un pont instrumental. Sans fichier, le
-   * panneau n'affiche simplement pas de zone de paroles.
-   *
-   * Le lecteur comprend aussi le LRC horodaté au mot, et c'est ce qu'il faut
-   * viser : le remplissage karaoké suit alors le chant au lieu de le deviner.
-   *
+   * Fichier LRC dans `public/lyrics/`, avec un repère par mot et un dernier qui ferme le vers :
    *   [00:12.30] <00:12.30>Première <00:12.74>phrase<00:13.10>
-   *
-   * Le dernier repère, sans mot derrière, ferme le vers : sans lui le
-   * remplissage s'étire jusqu'au vers suivant, silence compris.
+   * Une ligne sans texte marque un silence.
    */
   paroles?: string
 }
 
 /**
- * La playlist du lecteur flottant.
+ * Titres du lecteur. Tout est servi en local (audio, pochettes, paroles) : aucune requête vers un tiers.
  *
- * Les fichiers vivent dans `public/audio/` et sont servis tels quels. Ils sont
- * renommés en minuscules, sans espaces ni crochets : une URL comme
- * `/audio/NEFFEX%20-%20I%20WILL%20FIND%20A%20WAY%20%5BCopyright%20Free%5D.mp3`
- * finit toujours par se faire couper quelque part par un proxy ou un CDN.
+ * Paroles : LRCLIB, sauf NEFFEX (texte officiel, recalé) et « iDK » (transcription automatique, à
+ * corriger à l'oreille). Celles de « Hit the Jackpot! » sont décalées de 2,81 s pour coller à ce MP3.
  *
- * Aucun de ces fichiers ne portait de tag ID3 : titres et artistes sont donc
- * repris des noms de fichiers d'origine. Les pochettes de `public/pochettes/`
- * sont celles des sorties officielles (Deezer, iTunes), récupérées une fois et
- * réduites à 192 px : servies en local, elles n'envoient rien à un tiers.
- *
- * Les fichiers `.lrc` de `public/lyrics/` viennent de LRCLIB, base de paroles
- * ouverte et gratuite. Ils y ont été récupérés une fois et déposés en local :
- * interroger l'API depuis le navigateur du visiteur enverrait son adresse IP à
- * un tiers, ce qui n'irait pas avec la page « politique de cookies » du site.
- *
- * LRCLIB n'a d'horodatage que pour « Suicidal Love » et « Hit the Jackpot! ».
- * Les deux NEFFEX n'y sont qu'en texte brut, et « Destined », « iDK »,
- * « love me reckless » et « Drained » en sont absents : ne pas s'attendre à un
- * re-téléchargement fructueux tant que la base n'a pas bougé.
- *
- * Les trois autres `.lrc` ont donc été fabriqués en local, sans rien envoyer :
- * la voix est isolée de l'instrumental (Demucs), puis transcrite avec
- * horodatage au mot (Whisper). Pour les NEFFEX, cette transcription ne sert que
- * d'horloge — les mots restent ceux des paroles officielles, recalés dessus par
- * alignement global. Pour « iDK », dont aucune parole n'est publiée nulle part,
- * le texte lui-même vient de la transcription : il est fidèle dans l'ensemble
- * mais comporte forcément des mots mal entendus. À corriger à l'oreille si
- * l'artiste finit par publier ses paroles.
- *
- * Les deux fichiers LRCLIB sont passés par la même chaîne, mais seulement pour
- * gagner le découpage au mot : leurs repères de vers, écrits à la main, valent
- * mieux que l'alignement automatique sur les vers d'un seul mot (« So »,
- * « Suicide », les ad-libs), que celui-ci accroche volontiers à la mauvaise
- * occurrence. Les cinq fichiers portent donc un repère par mot.
- *
- * Exception pour « Hit the Jackpot! » : le fichier LRCLIB avance de 2,81 s sur
- * ce MP3-ci — masterisation différente, et l'écart est constant d'un bout à
- * l'autre (dérive mesurée : 0,09 s sur deux minutes). Ses vers ont donc été
- * décalés d'autant avant d'y superposer les mots. Si le fichier audio est un
- * jour remplacé par une autre version, ce décalage est à remesurer.
- *
- * Droits : les deux titres NEFFEX sont publiés « Copyright Free » et demandent
- * un crédit à l'artiste. Les autres sont des œuvres commerciales ordinaires ;
- * les servir depuis kaysuto.fr reste une diffusion publique.
+ * Droits : NEFFEX est « Copyright Free » avec crédit ; les autres titres sont des œuvres commerciales.
  */
 export const PLAYLIST: Piste[] = [
   {

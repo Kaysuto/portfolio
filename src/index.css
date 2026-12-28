@@ -35,7 +35,7 @@
    Rapports de contraste en fin de ligne, mesurés sur --background. */
 
 :root {
-  /* ── Thème clair ─────────────────────────────────────────────────────────── */
+  /* Thème clair */
   --background: oklch(0.985 0.004 75); /* #FCFAF7 */
   --foreground: oklch(0.21 0.012 51); /* #1D1713           17.0:1 */
 
@@ -80,7 +80,7 @@
 }
 
 .dark {
-  /* ── Thème sombre ────────────────────────────────────────────────────────── */
+  /* Thème sombre */
   --background: oklch(0.165 0.005 51); /* #100E0C */
   --foreground: oklch(0.95 0.006 75); /* #F1EEEA          16.7:1 */
 

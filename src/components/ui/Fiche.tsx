@@ -4,11 +4,7 @@ import { ArrowUpRight, ChevronLeft, ChevronRight, Play } from "lucide-react"
 import { Modal } from "./Modal"
 import { useLangue } from "@/lib/langue"
 
-/**
- * Bande-annonce chargée au clic seulement : tant qu'on ne lance pas la vidéo,
- * aucune requête ne part vers YouTube. Le lecteur passe ensuite par
- * youtube-nocookie.com, qui ne pose pas de cookie avant la lecture.
- */
+/** Chargée au clic : aucune requête vers YouTube avant, et pas de cookie (youtube-nocookie.com). */
 function BandeAnnonce({ nom, trailer, fond }: { nom: string; trailer: string; fond: string }) {
   const { t } = useLangue()
   const [lancee, setLancee] = useState(false)
@@ -70,11 +66,7 @@ export type ElementFiche = {
   lien: { url: string; libelle: string }
 }
 
-/**
- * Fiche d'un animé ou d'un jeu : visuel, texte, bande-annonce et lien.
- * Avec plusieurs éléments dans `liste`, on passe d'une fiche à l'autre sans
- * fermer : flèches à l'écran, flèches du clavier, ou glissement au doigt.
- */
+/** Fiche d'un animé ou d'un jeu. Avec `liste`, on passe de l'une à l'autre aux flèches ou au doigt. */
 export function Fiche({
   liste,
   index,

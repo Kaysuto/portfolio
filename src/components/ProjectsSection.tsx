@@ -24,10 +24,7 @@ export function ProjectsSection() {
       >
         <SectionHeading
           title={t("Mes projets", "My projects")}
-          lead={t(
-            "Des sites, des apps, des bots et des outils open source, que je conçois, héberge et maintiens moi-même.",
-            "Websites, apps, bots and open source tools that I design, host and maintain myself."
-          )}
+          lead={t("Des sites, des apps, des bots et des outils open source.", "Websites, apps, bots and open source tools.")}
         />
 
         {/* La grille porte sa propre cascade. */}
