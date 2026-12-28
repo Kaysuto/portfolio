@@ -35,8 +35,8 @@ export default function MentionsLegales() {
             <header className="border-b border-border/50 pb-10">
               <h1 className="mb-6 text-3xl font-semibold leading-[1.05] tracking-[-0.035em] md:text-5xl">
                 {t(
-                  <>Mentions <span className="text-accent-texte">Légales</span></>,
-                  <>Legal <span className="text-accent-texte">Notice</span></>
+                  "Mentions légales",
+                  "Legal notice"
                 )}
               </h1>
               <p className="text-sm text-muted-foreground">
@@ -55,7 +55,7 @@ export default function MentionsLegales() {
               <section className="space-y-4">
                 <div className="flex items-center gap-3 text-accent-texte">
                   <Scale className="size-5" />
-                  <h2 className="font-mono text-xs font-medium uppercase tracking-[0.25em]">{t("Éditeur", "Publisher")}</h2>
+                  <h2 className="text-lg font-semibold tracking-tight">{t("Éditeur", "Publisher")}</h2>
                 </div>
                 <div className="bg-card rounded-lg ring-1 ring-foreground/10 p-6 space-y-5">
                   <div>
@@ -63,13 +63,13 @@ export default function MentionsLegales() {
                     <p className="text-sm text-muted-foreground">{t("Entrepreneur individuel (micro-entreprise)", "Sole trader (French micro-entreprise)")}</p>
                   </div>
                   <div className="space-y-1 pt-4 border-t border-border/50">
-                    <p className="font-mono text-xs font-medium uppercase tracking-[0.2em] text-accent-texte/70">{t("Identifiants", "Company identifiers")}</p>
+                    <p className="text-sm font-medium text-accent-texte">{t("Identifiants", "Company identifiers")}</p>
                     <p className="text-base">{t("SIRET : ", "SIRET: ")}<span className="text-foreground">91450990600022</span></p>
                     <p className="text-base">{t("TVA : ", "VAT: ")}<span className="text-foreground">FR63914509906</span></p>
                     <p className="text-base">{t("APE : ", "APE code: ")}<span className="text-foreground">{t("6201Z (Programmation informatique)", "6201Z (Computer programming)")}</span></p>
                   </div>
                   <div className="space-y-1 pt-4 border-t border-border/50">
-                    <p className="font-mono text-xs font-medium uppercase tracking-[0.2em] text-accent-texte/70">Contact</p>
+                    <p className="text-sm font-medium text-accent-texte">Contact</p>
                     <p className="text-base">
                       {t("Email : ", "Email: ")}<a href="mailto:contact@kaysuto.fr" className="text-accent-texte hover:underline">contact@kaysuto.fr</a>
                     </p>
@@ -84,21 +84,21 @@ export default function MentionsLegales() {
               <section className="space-y-4">
                 <div className="flex items-center gap-3 text-accent-texte">
                   <Globe className="size-5" />
-                  <h2 className="font-mono text-xs font-medium uppercase tracking-[0.25em]">{t("Hébergement", "Hosting")}</h2>
+                  <h2 className="text-lg font-semibold tracking-tight">{t("Hébergement", "Hosting")}</h2>
                 </div>
                 <div className="bg-card rounded-lg ring-1 ring-foreground/10 p-6 space-y-6">
                   <div>
-                    <p className="font-mono text-xs font-medium uppercase tracking-[0.2em] text-accent-texte/70 mb-2">{t("Serveur", "Server")}</p>
+                    <p className="text-sm font-medium text-accent-texte mb-2">{t("Serveur", "Server")}</p>
                     <p className="text-base font-medium">{t("Auto-hébergé", "Self-hosted")}</p>
                     <p className="text-sm text-muted-foreground">{t("Serveur personnel situé en France, administré avec Coolify", "Personal server located in France, administered with Coolify")}</p>
                   </div>
                   <div className="pt-4 border-t border-border/50">
-                    <p className="font-mono text-xs font-medium uppercase tracking-[0.2em] text-accent-texte/70 mb-2">{t("Proxy & protection", "Proxy & protection")}</p>
+                    <p className="text-sm font-medium text-accent-texte mb-2">{t("Proxy & protection", "Proxy & protection")}</p>
                     <p className="text-base font-medium">Cloudflare, Inc.</p>
                     <p className="text-sm text-muted-foreground">101 Townsend St, San Francisco, CA 94107, USA</p>
                   </div>
                   <div className="pt-4 border-t border-border/50">
-                    <p className="font-mono text-xs font-medium uppercase tracking-[0.2em] text-accent-texte/70 mb-2">{t("Base de données & Backend", "Database & backend")}</p>
+                    <p className="text-sm font-medium text-accent-texte mb-2">{t("Base de données & Backend", "Database & backend")}</p>
                     <p className="text-base font-medium">Supabase Inc.</p>
                     <p className="text-sm text-muted-foreground">65 Chulia Street #38-02/03, OCBC Centre, Singapore 049513</p>
                     <p className="text-sm text-muted-foreground mt-1">{t("Données stockées dans la région EU (Frankfurt, AWS eu-central-1)", "Data stored in the EU region (Frankfurt, AWS eu-central-1)")}</p>
@@ -112,7 +112,7 @@ export default function MentionsLegales() {
             <section className="space-y-4">
               <div className="flex items-center gap-3 text-accent-texte">
                 <Lock className="size-5" />
-                <h2 className="font-mono text-xs font-medium uppercase tracking-[0.25em]">{t("Données personnelles & Cookies", "Personal data & cookies")}</h2>
+                <h2 className="text-lg font-semibold tracking-tight">{t("Données personnelles & Cookies", "Personal data & cookies")}</h2>
               </div>
               <div className="bg-card rounded-lg ring-1 ring-foreground/10 p-6 space-y-6">
                 <div className="border-l-2 border-accent pl-4">
@@ -125,7 +125,7 @@ export default function MentionsLegales() {
                 </div>
 
                 <div className="pt-6 border-t border-border/50 space-y-4">
-                  <h3 className="font-mono text-xs font-medium uppercase tracking-[0.2em] text-accent-texte">{t("Données collectées", "Data collected")}</h3>
+                  <h3 className="text-sm font-medium text-accent-texte">{t("Données collectées", "Data collected")}</h3>
                   <ul className="space-y-2 text-sm/relaxed text-muted-foreground">
                     <li className="flex gap-3">
                       <span className="text-accent-texte mt-0.5">•</span>
@@ -145,7 +145,7 @@ export default function MentionsLegales() {
                 </div>
 
                 <div className="pt-6 border-t border-border/50 space-y-4">
-                  <h3 className="font-mono text-xs font-medium uppercase tracking-[0.2em] text-accent-texte">Cookies</h3>
+                  <h3 className="text-sm font-medium text-accent-texte">Cookies</h3>
                   <p className="text-sm/relaxed text-muted-foreground">
                     {t(
                       "Ce site utilise un unique cookie technique et quelques préférences enregistrées dans votre navigateur, strictement nécessaires à son fonctionnement :",
@@ -189,7 +189,7 @@ export default function MentionsLegales() {
                 </div>
 
                 <div className="pt-6 border-t border-border/50 space-y-4">
-                  <h3 className="font-mono text-xs font-medium uppercase tracking-[0.2em] text-accent-texte">{t("Vos droits (RGPD)", "Your rights (GDPR)")}</h3>
+                  <h3 className="text-sm font-medium text-accent-texte">{t("Vos droits (RGPD)", "Your rights (GDPR)")}</h3>
                   <p className="text-sm/relaxed text-muted-foreground">
                     {t(
                       <>
@@ -221,7 +221,7 @@ export default function MentionsLegales() {
             <section className="space-y-4">
               <div className="flex items-center gap-3 text-accent-texte">
                 <ShieldCheck className="size-5" />
-                <h2 className="font-mono text-xs font-medium uppercase tracking-[0.25em]">{t("Propriété Intellectuelle", "Intellectual property")}</h2>
+                <h2 className="text-lg font-semibold tracking-tight">{t("Propriété Intellectuelle", "Intellectual property")}</h2>
               </div>
               <div className="bg-card rounded-lg ring-1 ring-foreground/10 p-6 space-y-6">
                 {/* Copyright Principal */}
@@ -247,7 +247,7 @@ export default function MentionsLegales() {
 
                 {/* Protection Légale */}
                 <div className="pt-6 border-t border-border/50 space-y-4">
-                  <h3 className="font-mono text-xs font-medium uppercase tracking-[0.2em] text-accent-texte">{t("Protection Légale", "Legal protection")}</h3>
+                  <h3 className="text-sm font-medium text-accent-texte">{t("Protection Légale", "Legal protection")}</h3>
                   <p className="text-base/relaxed text-muted-foreground font-medium">
                     {t(
                       `Ce site web et l'ensemble de ses contenus relèvent de la législation française et internationale
@@ -262,7 +262,7 @@ export default function MentionsLegales() {
 
                 {/* Restrictions d'Utilisation */}
                 <div className="pt-6 border-t border-border/50 space-y-4">
-                  <h3 className="font-mono text-xs font-medium uppercase tracking-[0.2em] text-accent-texte">{t("Restrictions d'Utilisation", "Restrictions on use")}</h3>
+                  <h3 className="text-sm font-medium text-accent-texte">{t("Restrictions d'Utilisation", "Restrictions on use")}</h3>
                   <ul className="space-y-2 text-sm/relaxed text-muted-foreground">
                     <li className="flex gap-3">
                       <span className="text-accent-texte mt-0.5">•</span>
@@ -307,7 +307,7 @@ export default function MentionsLegales() {
 
                 {/* Exceptions */}
                 <div className="pt-6 border-t border-border/50 space-y-4">
-                  <h3 className="font-mono text-xs font-medium uppercase tracking-[0.2em] text-accent-texte">Exceptions</h3>
+                  <h3 className="text-sm font-medium text-accent-texte">Exceptions</h3>
                   <p className="text-base/relaxed text-muted-foreground font-medium">
                     {t(
                       `Les bibliothèques, frameworks et composants open-source utilisés dans ce portfolio conservent

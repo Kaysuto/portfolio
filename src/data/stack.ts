@@ -11,18 +11,11 @@ export type Tech = {
 export type Strate = {
   id: string
   title: Bilingue
-  /** Une ligne de contexte, dépliée au survol de la strate. */
   resume: Bilingue
-  /** Les cinq premières servent d'aperçu sur la carte de la couche ; le reste s'affiche à l'ouverture. */
   techs: Tech[]
 }
 
-/**
- * La stack rangée par profondeur plutôt que par ordre alphabétique : L1 est ce
- * que l'utilisateur touche, L3 ce qui tourne à 3 h du matin sans témoin. C'est
- * la même idée que « de l'infrastructure matérielle au produit logiciel » dans
- * la section « À propos », mais rendue lisible d'un coup d'œil.
- */
+/** De ce que l'utilisateur touche à ce qui tourne derrière. Le CV en détaille davantage. */
 export const STRATES: Strate[] = [
   {
     id: "interface",
@@ -37,15 +30,6 @@ export const STRATES: Strate[] = [
       { name: "Next.js", slug: "nextdotjs", url: "https://nextjs.org" },
       { name: "Tailwind CSS", slug: "tailwindcss", url: "https://tailwindcss.com" },
       { name: "Tauri", slug: "tauri", url: "https://tauri.app" },
-      { name: "Vue.js", slug: "vuedotjs", url: "https://vuejs.org" },
-      { name: "TanStack", slug: "tanstack", url: "https://tanstack.com" },
-      { name: "Framer Motion", slug: "framer", url: "https://motion.dev" },
-      { name: "Vite", slug: "vite", url: "https://vite.dev" },
-      { name: "Zod", slug: "zod", url: "https://zod.dev" },
-      { name: "Tiptap", slug: "tiptap", url: "https://tiptap.dev", iconUrl: "/icons/marques/tiptap.png" },
-      { name: "Vitest", slug: "vitest", url: "https://vitest.dev" },
-      { name: "Playwright", slug: "playwright", url: "https://playwright.dev", iconUrl: "/icons/marques/playwright.svg" },
-      { name: "shadcn/ui", slug: "shadcnui", url: "https://ui.shadcn.com" },
     ],
   },
   {
@@ -61,20 +45,6 @@ export const STRATES: Strate[] = [
       { name: "Supabase", slug: "supabase", url: "https://supabase.com/", iconUrl: "/icons/marques/supabase.png" },
       { name: "PostgreSQL", slug: "postgresql", url: "https://www.postgresql.org" },
       { name: "Stripe", slug: "stripe", url: "https://stripe.com" },
-      { name: "Python", slug: "python", url: "https://www.python.org" },
-      { name: "Sockets", slug: "sockets", url: "https://docs.python.org/fr/3/library/socket.html", iconUrl: "/icons/sockets.svg" },
-      { name: "Better Auth", slug: "betterauth", url: "https://www.better-auth.com", iconUrl: "/icons/marques/betterauth.png" },
-      { name: "Vercel", slug: "vercel", url: "https://vercel.com" },
-      { name: "Cloudflare", slug: "cloudflare", url: "https://www.cloudflare.com" },
-      { name: "Cloudflare Workers", slug: "cloudflareworkers", url: "https://workers.cloudflare.com" },
-      { name: "Infomaniak", slug: "infomaniak", url: "https://www.infomaniak.com" },
-      { name: "Brevo", slug: "brevo", url: "https://www.brevo.com" },
-      { name: "Discord.js", slug: "discorddotjs", url: "https://discord.js.org" },
-      { name: "MySQL", slug: "mysql", url: "https://www.mysql.com" },
-      { name: "Redis", slug: "redis", url: "https://redis.io" },
-      { name: "Drizzle ORM", slug: "drizzle", url: "https://orm.drizzle.team" },
-      { name: "Caching", slug: "caching", url: "https://developer.mozilla.org/fr/docs/Web/HTTP/Guides/Caching", iconUrl: "/icons/caching.svg" },
-      { name: "Search Indexing", slug: "searchindexing", url: "https://www.meilisearch.com", iconUrl: "/icons/search-indexing.svg" },
     ],
   },
   {
@@ -90,14 +60,6 @@ export const STRATES: Strate[] = [
       { name: "GitHub Actions", slug: "githubactions", url: "https://github.com/features/actions" },
       { name: "Nginx", slug: "nginx", url: "https://nginx.org" },
       { name: "Proxmox", slug: "proxmox", url: "https://www.proxmox.com/", iconUrl: "/icons/marques/proxmox.png" },
-      { name: "Apache", slug: "apache", url: "https://httpd.apache.org" },
-      { name: "Fail2Ban", slug: "fail2ban", url: "https://www.fail2ban.org", iconUrl: "/icons/marques/fail2ban.png" },
-      { name: "VMware", slug: "vmware", url: "https://www.vmware.com" },
-      { name: "Nomachine", slug: "nomachine", url: "https://www.nomachine.com", iconUrl: "/icons/marques/nomachine.png" },
-      { name: "Nexterm", slug: "nexterm", url: "https://nexterm.dev", iconUrl: "/icons/marques/nexterm.svg" },
-      { name: "XPipe", slug: "xpipe", url: "https://xpipe.io", iconUrl: "/icons/marques/xpipe.png" },
-      { name: "WinSCP", slug: "winscp", url: "https://winscp.net", iconUrl: "/icons/marques/winscp.png" },
-      { name: "YAML", slug: "yaml", url: "https://yaml.org/" },
     ],
   },
 ]

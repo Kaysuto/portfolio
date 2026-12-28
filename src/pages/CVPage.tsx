@@ -184,7 +184,7 @@ function Chapitre({ index, actif, children }: { index: number; actif: boolean; c
       <h2
         id={`chapitre-${index}`}
         className={cn(
-          "mb-8 font-mono text-xs font-medium uppercase tracking-[0.25em] transition-colors duration-500",
+          "mb-8 text-xl font-semibold tracking-tight transition-colors duration-500",
           actif ? "text-accent-texte" : "text-muted-foreground"
         )}
       >
@@ -279,8 +279,8 @@ const CVPage: React.FC = () => {
             transition={{ duration: 0.9, ease: EASE_OUT, delay: 0.1 }}
           >
             {t(
-              <>Mon <span className="text-accent-texte">CV</span></>,
-              <>My <span className="text-accent-texte">Resume</span></>
+              "Mon CV",
+              "My resume"
             )}
           </motion.span>
         </h1>

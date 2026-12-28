@@ -1,12 +1,11 @@
-import type { ReactNode } from "react"
 import { motion, useReducedMotion } from "framer-motion"
 import { fadeInUp, VIEWPORT, EASE_OUT } from "@/lib/animations"
 import { cn } from "@/lib/utils"
 
 interface SectionHeadingProps {
-  title: ReactNode
+  title: string
   /** Chapeau optionnel sous le titre. */
-  lead?: ReactNode
+  lead?: string
   className?: string
 }
 
@@ -39,25 +38,5 @@ export function SectionHeading({ title, lead, className }: SectionHeadingProps) 
         </p>
       )}
     </motion.div>
-  )
-}
-
-interface RailLabelProps {
-  children: ReactNode
-  className?: string
-}
-
-/** Intertitre d'un bloc au sein d'une section. */
-export function RailLabel({ children, className }: RailLabelProps) {
-  return (
-    <p
-      className={cn(
-        "flex items-center gap-3 font-mono text-xs font-medium uppercase tracking-[0.25em] text-muted-foreground",
-        className
-      )}
-    >
-      <span aria-hidden="true" className="size-1.5 rounded-full bg-accent" />
-      {children}
-    </p>
   )
 }

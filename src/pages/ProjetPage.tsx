@@ -15,7 +15,7 @@ const montee: Variants = {
   visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: EASE_OUT } },
 }
 
-const ETIQUETTE = "font-mono text-[11px] uppercase tracking-widest text-muted-foreground"
+const ETIQUETTE = "text-sm text-muted-foreground"
 const BLOC = "rounded-xl border border-border bg-card p-5"
 
 /** Le retour vise la section Projets : la navbar consomme la cible une fois sur l'accueil. */

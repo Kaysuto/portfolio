@@ -57,7 +57,7 @@ function CartePhare({ project }: { project: Project }) {
       <Capture project={project} className="aspect-[5/2]" />
 
       <div className="flex min-h-0 flex-1 flex-col p-5 lg:p-6">
-        <p className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
+        <p className="text-xs text-muted-foreground">
           {t("Projet phare", "Featured project")} · {l(project.type)}
         </p>
         <h3 className="mt-1.5 text-xl font-semibold tracking-tight text-foreground lg:text-2xl">

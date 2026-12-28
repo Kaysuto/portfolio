@@ -1,9 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent, type ReactNode } from "react"
-import { AnimatePresence, motion, useInView, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform, type MotionValue, type Variants } from "framer-motion"
+import { AnimatePresence, motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform, type MotionValue, type Variants } from "framer-motion"
 import { ArrowRight, ArrowUpRight, FileText, MapPin } from "lucide-react"
 import { useNavigate } from "react-router-dom"
 import { Button } from "@/components/ui/button"
-import { ScrollIndicator } from "@/components/ui/ScrollIndicator"
 import { LettresMontantes } from "@/components/immersion/Texte"
 import { projects } from "@/data/projects"
 import { EASE_OUT } from "@/lib/animations"
@@ -30,13 +29,6 @@ const TEXTES_ANIMES: Bilingue[] = [
   { fr: "dépanne postes et réseaux", en: "fix computers and networks" },
   { fr: "branche des objets connectés", en: "wire up IoT devices" },
   { fr: "fais d'une idée un produit", en: "turn ideas into products" },
-]
-
-/** Repères affichés dans leur tuile. */
-const REPERES: { valeur: number; libelle: Bilingue }[] = [
-  { valeur: 24, libelle: { fr: "ans", en: "years old" } },
-  { valeur: 13, libelle: { fr: "ans de code", en: "years of coding" } },
-  { valeur: projects.length, libelle: { fr: "projets réalisés", en: "projects built" } },
 ]
 
 /** Le projet mis en avant : le premier de la liste, celui qui ouvre la section Projets. */
@@ -67,58 +59,6 @@ function Tuile({ children, className }: { children: ReactNode; className?: strin
     >
       {children}
     </motion.div>
-  )
-}
-
-/**
- * Nombre en rouleaux, comme un compteur mécanique : chaque chiffre est une
- * colonne qui fait un tour complet (0 → 9) avant de ralentir sur sa valeur,
- * avec un léger flou de vitesse au plus rapide. Transition CSS déclenchée à
- * l'entrée dans l'écran ; le nombre réel reste lisible par les technologies
- * d'assistance, et « réduire les animations » pose directement les chiffres.
- */
-function NombreRouleaux({
-  valeur,
-  delai,
-  className,
-  deuxChiffres = true,
-}: {
-  valeur: number
-  delai: number
-  className?: string
-  /** « 3 » s'écrit « 03 », zéro en fantôme : utile pour aligner les unités d'une colonne. */
-  deuxChiffres?: boolean
-}) {
-  const ref = useRef<HTMLSpanElement>(null)
-  const visible = useInView(ref, { once: true, amount: 0.6 })
-  // Toujours deux colonnes : « 3 » s'écrit « 03 » en fantôme, et les unités restent alignées d'une ligne à l'autre.
-  const chiffres = String(valeur).padStart(deuxChiffres ? 2 : 1, "0").split("").map(Number)
-
-  return (
-    <span ref={ref} className={cn("flex text-5xl font-semibold leading-none tracking-tight tabular-nums", className)}>
-      <span className="sr-only">{valeur}</span>
-      {chiffres.map((chiffre, rang) => (
-        <span
-          key={rang}
-          aria-hidden="true"
-          className={cn("relative h-[1em] overflow-hidden", deuxChiffres && rang === 0 && valeur < 10 ? "text-foreground/15" : "text-foreground")}
-        >
-          {/* Deux tours de 0 à 9 : la colonne s'arrête sur le second, après un tour complet. */}
-          <span
-            className={cn("rouleau flex flex-col", visible && "rouleau-actif")}
-            style={{
-              transform: visible ? `translateY(-${(10 + chiffre) * 5}%)` : "translateY(0%)",
-              transitionDelay: `${delai + rang * 0.15}s`,
-              animationDelay: `${delai + rang * 0.15}s`,
-            }}
-          >
-            {Array.from({ length: 20 }, (_, n) => (
-              <span key={n} className="h-[1em]">{n % 10}</span>
-            ))}
-          </span>
-        </span>
-      ))}
-    </span>
   )
 }
 
@@ -201,10 +141,6 @@ function Horloge() {
 
   return (
     <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
-      <span aria-hidden="true" className="relative flex size-2">
-        <span className="absolute inline-flex size-full animate-[ping_2.4s_cubic-bezier(0,0,0.2,1)_infinite] rounded-full bg-accent opacity-60 motion-reduce:animate-none" />
-        <span className="relative inline-flex size-2 rounded-full bg-accent" />
-      </span>
       <span className="font-medium tabular-nums text-foreground">
         {heures}
         {/* Les deux-points battent la seconde, comme sur un réveil. */}
@@ -465,11 +401,11 @@ export function HeroSection() {
       >
         {/* Présentation, posée directement sur la scène, sans carte, à gauche ; la barre suit juste en dessous. */}
         <motion.div variants={tuile} className="max-w-xl">
-          <p className="font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">{t("Informaticien polyvalent", "IT generalist")}</p>
-          <h1 className="mt-3 text-6xl font-semibold leading-[0.9] tracking-[-0.05em] md:text-7xl lg:text-8xl">
+          <h1 className="text-6xl font-semibold leading-[0.9] tracking-[-0.05em] md:text-7xl lg:text-8xl">
             <LettresMontantes texte="Kimiya" delai={0.2} className="text-accent-texte" />
           </h1>
-          <p className="mt-5 text-base tracking-tight text-muted-foreground md:text-xl">
+          <p className="mt-4 text-lg tracking-tight text-foreground md:text-2xl">{t("Informaticien polyvalent", "IT generalist")}</p>
+          <p className="mt-4 text-base tracking-tight text-muted-foreground md:text-xl">
             <MotTournant key={langue} />
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
@@ -494,22 +430,9 @@ export function HeroSection() {
           <Bienvenue className="left-4 top-4 max-w-[80%]" />
         </Tuile>
 
-        {/* Sous la présentation, sans carte : trois repères, puis l'heure et le
-            projet phare sur une ligne. Limité à la colonne de gauche pour laisser
-            le personnage dégagé. */}
+        {/* Sous la présentation : l'heure et le projet phare. Limité à la colonne de gauche pour laisser le personnage dégagé. */}
         <motion.div variants={tuile} className="max-w-xl border-t border-border/60 pt-6">
-          <dl className="flex flex-wrap gap-x-10 gap-y-5">
-            {REPERES.map(({ valeur, libelle }, index) => (
-              <div key={libelle.fr} className="flex flex-col">
-                <dt className="order-2 mt-1.5 text-xs text-muted-foreground">{l(libelle)}</dt>
-                <dd className="order-1">
-                  <NombreRouleaux valeur={valeur} delai={0.6 + index * 0.15} deuxChiffres={false} className="text-4xl" />
-                </dd>
-              </div>
-            ))}
-          </dl>
-
-          <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3 text-sm text-muted-foreground">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-3 text-sm text-muted-foreground">
             <Horloge />
             {/* Projet phare : mène droit à son étude de cas */}
             {PROJET_PHARE && (
@@ -533,8 +456,6 @@ export function HeroSection() {
           </div>
         </motion.div>
       </motion.div>
-
-      <ScrollIndicator />
     </section>
   )
 }

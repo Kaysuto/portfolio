@@ -165,7 +165,7 @@ function Parcours() {
 }
 
 function Intitule({ children }: { children: ReactNode }) {
-  return <h3 className="font-mono text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground">{children}</h3>
+  return <h3 className="text-xl font-semibold tracking-tight text-foreground">{children}</h3>
 }
 
 const LIEN_TEXTE =
@@ -193,7 +193,7 @@ export function AboutSection() {
           <div className="md:col-start-2 md:row-start-1">
             <SectionHeading
               className="mb-5 md:mb-5"
-              title={t(<>À propos de <span className="text-accent-texte">moi</span></>, <>About <span className="text-accent-texte">me</span></>)}
+              title={t("À propos de moi", "About me")}
             />
             <motion.div variants={fadeInUp}>
               <ParagrapheRevele
@@ -226,7 +226,7 @@ export function AboutSection() {
               className="absolute inset-x-0 top-0 bottom-11 h-[calc(100%-2.75rem)] w-full object-cover object-top [mask-image:linear-gradient(#000_70%,transparent)]"
             />
             <figcaption className="relative flex items-baseline justify-between gap-4 border-t border-border px-4 py-3 text-sm text-muted-foreground">
-              <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-accent-texte">France</span>
+              <span className="text-accent-texte">France</span>
               <button type="button" onClick={() => setModale("github")} className={LIEN_TEXTE}>
                 GitHub
               </button>
