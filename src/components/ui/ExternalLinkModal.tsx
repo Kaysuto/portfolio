@@ -55,7 +55,7 @@ export function ExternalLinkModal({
         </div>
 
         <div>
-          <p className="font-mono text-xs text-muted-foreground mb-2 font-medium uppercase tracking-[0.2em]">
+          <p className="mb-2 text-sm text-muted-foreground">
             {linkLabel ?? t("Lien externe :", "External link:")}
           </p>
           <div className="bg-input/20 dark:bg-input/30 border border-input rounded-md px-3 py-2">

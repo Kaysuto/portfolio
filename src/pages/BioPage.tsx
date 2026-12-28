@@ -97,7 +97,7 @@ const BioPage: React.FC = () => {
             transition={{ duration: 0.6, ease: EASE_OUT }}
           >
             <div className="relative flex flex-col items-start">
-              <p className="font-mono text-xs font-medium uppercase tracking-[0.3em] text-accent-texte mb-5">
+              <p className="mb-4 text-base font-medium tracking-tight text-accent-texte">
                 Bio
               </p>
               <h1 className="overflow-hidden pb-2 -mb-2 text-5xl font-semibold leading-[0.95] tracking-[-0.05em] md:text-6xl">
@@ -108,8 +108,8 @@ const BioPage: React.FC = () => {
                   transition={{ duration: 0.9, ease: EASE_OUT, delay: 0.1 }}
                 >
                   {t(
-                    <>Mes <span className="text-accent-texte">Liens</span></>,
-                    <>My <span className="text-accent-texte">Links</span></>
+                    "Mes liens",
+                    "My links"
                   )}
                 </motion.span>
               </h1>
@@ -139,8 +139,7 @@ const BioPage: React.FC = () => {
                 viewport={VIEWPORT}
                 className="grid gap-6 border-t border-border/60 py-12 md:grid-cols-[13rem_1fr] md:gap-12"
               >
-                <h2 className="flex items-center gap-3 self-start font-mono text-xs font-medium uppercase tracking-[0.25em] text-muted-foreground md:sticky md:top-28">
-                  <span aria-hidden="true" className="size-1.5 rounded-full bg-accent" />
+                <h2 className="self-start text-lg font-semibold tracking-tight text-foreground md:sticky md:top-28">
                   {LIBELLES_CATEGORIE[categorie] ? l(LIBELLES_CATEGORIE[categorie]) : categorie}
                 </h2>
 

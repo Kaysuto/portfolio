@@ -23,7 +23,7 @@ export function ProjectsSection() {
         variants={staggerContainer}
       >
         <SectionHeading
-          title={t(<>Mes <span className="text-accent-texte">Projets</span></>, <>My <span className="text-accent-texte">Projects</span></>)}
+          title={t("Mes projets", "My projects")}
           lead={t(
             "Des sites, des apps, des bots et des outils open source, que je conçois, héberge et maintiens moi-même.",
             "Websites, apps, bots and open source tools that I design, host and maintain myself."

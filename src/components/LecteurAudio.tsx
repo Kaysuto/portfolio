@@ -493,7 +493,7 @@ function Platine() {
                       {piste.titre}
                     </p>
                     {(erreur || enAttente || piste.artiste) && (
-                      <p className="truncate font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
+                      <p className="truncate text-xs text-muted-foreground">
                         {erreur
                           ? t("Piste indisponible", "Track unavailable")
                           : enAttente
@@ -573,7 +573,7 @@ function Platine() {
                         évite de laisser croire que la synchronisation est en panne.
                       */
                       <>
-                        <p className="mb-1.5 font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground/70">
+                        <p className="mb-1.5 text-xs text-muted-foreground">
                           {t("Paroles non synchronisées", "Unsynced lyrics")}
                         </p>
                         <div className="max-h-24 overflow-y-auto pr-1">

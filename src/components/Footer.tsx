@@ -44,7 +44,7 @@ const PAGES: { to: string; label: Bilingue }[] = [
   { to: "/legal-notice", label: { fr: "Mentions légales", en: "Legal notice" } },
 ]
 
-const intertitre = "font-mono text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground"
+const intertitre = "text-sm font-medium text-foreground"
 const lien = "lien-souligne text-sm text-muted-foreground hover:text-foreground transition-colors"
 
 export function Footer() {

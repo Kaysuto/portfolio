@@ -83,7 +83,7 @@ function CarteParrainage({ parrainage, onOuvrir }: { parrainage: Parrainage; onO
           <span className="block font-semibold text-foreground">{parrainage.nom}</span>
           <span className="mt-0.5 block font-mono text-xs text-accent-texte">{l(parrainage.detail)}</span>
         </span>
-        <span className="ml-auto rounded-full border border-border px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.15em] text-muted-foreground">
+        <span className="ml-auto rounded-full border border-border px-2 py-0.5 text-xs text-muted-foreground">
           {t("Publicité", "Ad")}
         </span>
       </div>
@@ -186,7 +186,7 @@ export function LoisirsSection() {
         variants={staggerContainer}
       >
         <SectionHeading
-          title={t(<>Hors du <span className="text-accent-texte">code</span></>, <>Off the <span className="text-accent-texte">clock</span></>)}
+          title={t("Hors du code", "Off the clock")}
           lead={t(
             "Ce qui m'occupe quand l'éditeur est fermé, et qui finit souvent par y revenir sous forme de projet.",
             "What keeps me busy once the editor is closed, and often comes back to it as a project."
@@ -266,7 +266,7 @@ export function LoisirsSection() {
                       </button>
                     </div>
                     <div className="min-w-0">
-                      <p className="font-mono text-xs uppercase tracking-[0.18em] text-muted-foreground">
+                      <p className="text-base font-medium text-foreground">
                         {t("Mes derniers 10/10", "My latest 10/10s")}
                       </p>
                       <RangeeAffiches titres={ANIMES.titres} label={t("Mes derniers 10/10", "My latest 10/10s")} onClic={(anime) => ouvrirFiche("animes", ANIMES.titres.indexOf(anime))} />

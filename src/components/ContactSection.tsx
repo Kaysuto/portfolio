@@ -212,8 +212,8 @@ export function ContactSection() {
         <SectionHeading
           className="text-center [&_p]:mx-auto"
           title={t(
-            <>Travaillons <span className="text-accent-texte">ensemble.</span></>,
-            <>Let&apos;s work <span className="text-accent-texte">together.</span></>
+            "Travaillons ensemble.",
+            "Let's work together."
           )}
           lead={t(
             "Un projet, une question, ou juste un bonjour\u00a0: écris-moi, par le formulaire ou là où tu préfères.",
@@ -346,7 +346,7 @@ export function ContactSection() {
                     </p>
                     {/* Présenté comme une invitation Discord : icône du serveur, nom, bouton pour rejoindre. */}
                     <div className="mt-6 rounded-xl border border-border bg-background/60 p-4">
-                      <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
+                      <p className="text-xs text-muted-foreground">
                         {t("Invitation au serveur", "Server invite")}
                       </p>
                       <div className="mt-3 flex items-center gap-4">

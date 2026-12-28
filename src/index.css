@@ -1,15 +1,6 @@
 /* stylelint-disable at-rule-no-unknown */
 
-/* ═══════════════════════════════════════════════════════════════════════════
-   Typographie — Geist, auto-hébergée, aucune requête tierce
-     · Geist      — tout le site : titres et texte courant. Grotesque neutre,
-                    dessinée par Vercel, aux formes fermées et à la chasse
-                    régulière : elle disparaît derrière le contenu, ce qui est
-                    exactement le registre de shadcn/ui.
-     · Geist Mono — chiffres, numéros de section, étiquettes capitales, URLs.
-   Deux fichiers variables, deux requêtes : moins que les paquets @fontsource
-   découpés par unicode-range qu'ils remplacent.
-   ═══════════════════════════════════════════════════════════════════════════ */
+/* Geist et Geist Mono, servies par le site. */
 
 @import 'tailwindcss';
 @import 'tw-animate-css';
@@ -39,26 +30,9 @@
   --font-mono: 'Geist Mono', ui-monospace, monospace;
 }
 
-/* ═══════════════════════════════════════════════════════════════════════════
-   Palette « Abysse »
-   Une seule couleur d'accent, le sable #B49482, posée sur des neutres à peine
-   réchauffés (chroma ≤ 0,015) : assez pour accompagner le sable, trop peu pour
-   virer au crème.
-   La couleur est concentrée sur l'accent, et c'est lui seul qui désigne ce
-   qui se lit comme un lien ou se clique.
-
-     · Thème clair : fond blanc cassé (teinte 75), encre brun-noir très
-       sombre (teinte 51, celle du sable) pour le texte et le bouton plein.
-     · Thème sombre : fond presque noir, quasi sans teinte (chroma 0,005). Les captures des projets, souvent sombres, ne se
-       mêlent pas à un fond coloré, et le sable ressort seul.
-
-   Comme avant, l'accent a deux versions : `--accent` pour les aplats, filets
-   et soulignés, `--accent-texte` pour tout ce qui se lit. Sur le fond clair,
-   le sable de surface ne donne que 2,7:1 en texte.
-
-   Toutes les paires porteuses de sens sont vérifiées ≥ 4,5:1 (rapports notés
-   en fin de ligne, mesurés sur --background).
-   ═══════════════════════════════════════════════════════════════════════════ */
+/* Un seul accent, le sable #B49482, sur des neutres à peine chauds. `--accent` sert aux
+   aplats, `--accent-texte` au texte : le sable ne donne que 2,7:1 sur fond clair.
+   Rapports de contraste en fin de ligne, mesurés sur --background. */
 
 :root {
   /* ── Thème clair ─────────────────────────────────────────────────────────── */
@@ -180,9 +154,7 @@
   --radius-full: 9999px;
 }
 
-/* ═══════════════════════════════════════════════════════════════════════════
-   Base
-   ═══════════════════════════════════════════════════════════════════════════ */
+/* Base */
 
 @layer base {
   * {
@@ -204,20 +176,7 @@
     -webkit-font-smoothing: antialiased;
   }
 
-  /* Le curseur des boutons.
-
-     Le défaut du navigateur pour `<button>` est `cursor: default`, et le
-     Preflight de Tailwind v4 ne le corrige plus — la v3 posait `cursor: pointer`,
-     la v4 a choisi de suivre le navigateur. Résultat sur ce site : 37 boutons
-     sur 80 ne montraient pas qu'on pouvait cliquer, dont « Voir mes projets »,
-     « Voir CV », « Envoyer le message », la barre de navigation et les
-     commandes du lecteur audio. Les quelques-uns qui fonctionnaient portaient
-     un `cursor-pointer` posé à la main, au cas par cas.
-
-     La règle est ici et non dans `buttonVariants` : la moitié de ces boutons ne
-     passent pas par le composant `Button` (barre de navigation, lecteur audio,
-     déclencheurs Radix), et un bouton ajouté demain ne doit pas dépendre du fait
-     qu'on ait repensé à l'utilitaire. */
+  /* Tailwind 4 laisse `cursor: default` sur les boutons. */
   button:not(:disabled),
   [role='button']:not([aria-disabled='true']) {
     cursor: pointer;
@@ -250,12 +209,7 @@
   }
 
   section {
-    /* L'îlot desktop occupe les 80 premiers pixels (16px du haut + 64px de
-       haut). Les sections portent déjà 96px (`py-24`) à 128px (`lg:py-32`) de
-       marge intérieure haute : c'est elle, la respiration sous la barre. Les
-       120px d'origine la comptaient une seconde fois et faisaient tomber le
-       titre au quart de l'écran, avec plus de 200px de vide au-dessus. 24px
-       suffisent à dégager l'îlot sans repousser le contenu. */
+    /* Les sections ont déjà leur marge haute : 24px suffisent à dégager la barre. */
     scroll-margin-top: 24px;
   }
 
@@ -309,45 +263,11 @@
   }
 }
 
-/* Rouleaux de chiffres du hero : la colonne file vite puis ralentit longuement
-   sur sa valeur (courbe très « ease-out »), et se floute un peu au plus rapide
-   pour que le défilement paraisse continu plutôt que saccadé. */
-.rouleau {
-  transition: transform 2.2s cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: transform;
-}
-
-.rouleau-actif {
-  animation: rouleau-flou 2.2s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
 /* Barre de l'onglet affiché dans « Mon parcours » : elle se remplit, puis l'étape suivante prend la place. */
 /* Sur `scale` et non `transform` : c'est la propriété que posent `scale-x-0` et `scale-x-100` de Tailwind 4. */
 @keyframes remplit-onglet {
   from { scale: 0 1; }
   to { scale: 1 1; }
-}
-
-/* Lueur qui parcourt le filet reliant les couches de la stack, du front vers le serveur. */
-@keyframes flux-couches {
-  from { transform: translateX(-60%); }
-  to { transform: translateX(60%); }
-}
-
-@keyframes rouleau-flou {
-  0% { filter: blur(0); }
-  12% { filter: blur(3px); }
-  45% { filter: blur(1px); }
-  100% { filter: blur(0); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .rouleau {
-    transition: none;
-  }
-  .rouleau-actif {
-    animation: none;
-  }
 }
 
 /* Scène du hero (personnage à la lanterne) : étoiles qui scintillent, chacune
@@ -460,14 +380,7 @@ html[data-transition="langue"]::view-transition-new(root) {
   -webkit-text-stroke: 1px var(--border);
 }
 
-/* Grain, en couche `fixed` sous le contenu (voir `Layout.tsx`). Un bruit
-   fractal figé, pas une animation : le grain qui scintille est un effet de
-   film, pas de page web, et il interdit toute mise en cache de la couche par
-   le compositeur.
-
-   Il compte double sur cette famille de palettes : en dessous de 0,06 de
-   chroma, les grands dégradés partent en bandes visibles sur un écran 8 bits,
-   et un bruit à 3 % suffit à les casser. */
+/* Grain fixe (voir `Layout.tsx`) : il casse les bandes des grands dégradés peu colorés. */
 .fond-grain {
   position: fixed;
   inset: 0;
@@ -481,14 +394,7 @@ html[data-transition="langue"]::view-transition-new(root) {
   opacity: 0.045;
 }
 
-/* ═══════════════════════════════════════════════════════════════════════════
-   Surfaces flottantes (barre de navigation, pied de page)
-   Le flou d'arrière-plan est déclaré une fois ici plutôt que répété en
-   utilitaires : `backdrop-filter` crée un contexte d'empilement et coûte cher,
-   mieux vaut un seul endroit où l'ajuster. `supports` évite d'appliquer la
-   surface semi-transparente aux navigateurs sans flou, où elle laisserait lire
-   le contenu par transparence.
-   ═══════════════════════════════════════════════════════════════════════════ */
+/* Barre de navigation et pied de page. Sans flou disponible, la surface reste plus opaque. */
 
 .surface-flottante {
   background-color: color-mix(in oklch, var(--background) 72%, transparent);
@@ -506,24 +412,8 @@ html[data-transition="langue"]::view-transition-new(root) {
   }
 }
 
-/* ═══════════════════════════════════════════════════════════════════════════
-   Mot de la ligne en cours, rempli au fil du son
-
-   La classe se pose sur chaque mot, pas sur le vers entier. Un dégradé couvre
-   toute la boîte de son élément : appliqué au vers, il balaie de gauche à
-   droite sans rien savoir des retours à la ligne, et dans un quai de 19 rem la
-   fin de la deuxième ligne s'allumait avant le milieu de la première.
-
-   Le dégradé est net (deux arrêts au même pourcentage) : la partie déjà
-   chantée prend la couleur pleine, le reste garde le gris du texte au repos.
-   Le pourcentage est écrit image par image depuis `LecteurAudio`, sur la
-   propriété `background-image` du nœud — passer par un état React à 60 Hz
-   ferait re-rendre tout le lecteur pour deux teintes.
-
-   « Blanc » n'a de sens que sur le thème sombre : sur le fond crème du thème
-   clair, du blanc serait illisible, donc la couleur pleine y est le chocolat
-   très foncé du texte courant.
-   ═══════════════════════════════════════════════════════════════════════════ */
+/* Mot chanté, rempli au fil du son. Posé sur chaque mot et non sur le vers, sinon le dégradé
+   ignore les retours à la ligne. `LecteurAudio` écrit `background-image` à chaque image. */
 
 .parole-active {
   --parole-remplie: var(--foreground);
@@ -544,62 +434,7 @@ html[data-transition="langue"]::view-transition-new(root) {
   }
 }
 
-/* Repère de défilement du hero.
-
-   Ces deux boucles sont en CSS et non en JS : elles tournent en permanence, et
-   une animation compositée ne coûte rien alors qu'une boucle framer-motion
-   réveille le fil principal à chaque frame pour deux propriétés triviales.
-
-   Aucun `animation-fill-mode` : c'est ce qui fait dégrader proprement sous
-   `prefers-reduced-motion`. La règle globale plus bas ramène la durée à 0,01 ms
-   sur une seule itération ; sans fill-mode, l'élément retombe alors sur son
-   style de base, point visible en haut de la coque, plutôt que de se figer sur
-   la dernière frame où il est transparent. */
-
-@keyframes molette-defilement {
-  0%,
-  8% {
-    opacity: 0;
-    transform: translateY(0);
-  }
-  25%,
-  70% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-}
-
-@keyframes chevron-defilement {
-  0%,
-  100% {
-    opacity: 0.45;
-    transform: translateY(0);
-  }
-  50% {
-    opacity: 1;
-    transform: translateY(7px);
-  }
-}
-
-.molette-animee {
-  animation: molette-defilement 1.9s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-}
-
-.chevron-anime {
-  animation: chevron-defilement 1.6s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-}
-
-/* ═══════════════════════════════════════════════════════════════════════════
-   Attentes et petites finitions
-
-   Toutes ces animations sont sans `animation-fill-mode`, comme le repère de
-   défilement : sous `prefers-reduced-motion`, la règle globale plus bas les
-   réduit à une itération instantanée et l'élément retombe sur son style de
-   base, qui reste lisible à l'arrêt.
-   ═══════════════════════════════════════════════════════════════════════════ */
+/* Sans `animation-fill-mode` : avec « réduire les animations », l'élément retombe sur son style de base. */
 
 /* En couche `components` : un utilitaire posé sur l'élément garde la main. */
 @layer components {
@@ -736,9 +571,7 @@ html[data-transition="langue"]::view-transition-new(root) {
   }
 }
 
-/* ═══════════════════════════════════════════════════════════════════════════
-   Transition de thème (respecte prefers-reduced-motion)
-   ═══════════════════════════════════════════════════════════════════════════ */
+/* Transition de thème */
 
 @media (prefers-reduced-motion: no-preference) {
   html,
@@ -760,9 +593,7 @@ html[data-transition="langue"]::view-transition-new(root) {
   }
 }
 
-/* ═══════════════════════════════════════════════════════════════════════════
-   Barre de défilement
-   ═══════════════════════════════════════════════════════════════════════════ */
+/* Barre de défilement */
 
 ::-webkit-scrollbar {
   width: 8px;
