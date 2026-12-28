@@ -33,7 +33,6 @@ pids
 .file-manifest
 .devcontainer/
 
-.spark-workbench-id
 .clinerules/byterover-rules.md
 .kilocode/rules/byterover-rules.md
 .roo/rules/byterover-rules.md
@@ -71,3 +70,4 @@ src/hooks/useAuth.ts
 src/scripts/testSupabaseConnection.ts
 # Sources haute résolution des stickers (les versions servies sont dans public/stickers)
 design/stickers-sources/
+design/personnage-sources/kimiya-prompt.txt
