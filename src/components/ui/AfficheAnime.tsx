@@ -41,11 +41,7 @@ const cascade: Variants = {
   visible: { transition: { staggerChildren: 0.07, delayChildren: 0.1 } },
 }
 
-/**
- * Affiche cliquable. À la souris, elle s'incline vers le pointeur sur un
- * ressort et un reflet suit le curseur ; au doigt, elle reste à plat et son
- * titre est affiché d'office, puisqu'aucun survol ne viendrait le révéler.
- */
+/** Affiche cliquable, inclinée vers la souris. Au doigt, elle reste à plat et son titre est toujours affiché. */
 function AfficheAnime({ anime, index, onClic }: { anime: Anime; index: number; onClic: (anime: Anime) => void }) {
   const reduit = useReducedMotion()
   const px = useMotionValue(0.5)
@@ -117,11 +113,7 @@ function AfficheAnime({ anime, index, onClic }: { anime: Anime; index: number; o
   )
 }
 
-/**
- * Éventail d'affiches qui défile de gauche à droite : au doigt, au pavé
- * tactile, ou avec les flèches. La cascade d'entrée se déclenche quand la
- * rangée entre elle-même à l'écran, pas avec la section.
- */
+/** Rangée d'affiches à faire défiler, au doigt ou avec les flèches. */
 export function RangeeAffiches({ titres, label, onClic }: { titres: Anime[]; label: string; onClic: (anime: Anime) => void }) {
   const { t } = useLangue()
   const reduit = useReducedMotion()

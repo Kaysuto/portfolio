@@ -23,12 +23,7 @@ export const AUCUNE_PAROLE: Paroles = { synchronise: false, lignes: [] }
 */
 const MOTIF_HORODATAGE = /\[(\d{1,3}):(\d{2})(?:[.:](\d{1,3}))?\]/g
 
-/*
-  Repère de mot du « enhanced LRC » : <mm:ss.xx> devant chaque mot, plus un
-  dernier sans texte qui ferme le vers.
-
-      [00:00.58] <00:00.58>I <00:01.10>wanna <00:01.56>taste<00:02.30>
-*/
+/* Repère de mot : <mm:ss.xx> devant chaque mot, et un dernier sans texte qui ferme le vers. */
 const MOTIF_MOT = /<(\d{1,3}):(\d{2})(?:[.:](\d{1,3}))?>/g
 
 /** Balise de métadonnée LRC : [ar:…], [ti:…], [offset:…], [by:…]… */
@@ -38,13 +33,7 @@ const MOTIF_METADONNEE = /^\[[a-z]+:[^\]]*\]$/i
 const enSecondes = (minutes: string, secondes: string, fraction?: string) =>
   Number(minutes) * 60 + Number(secondes) + (fraction ? Number(fraction.padEnd(3, "0")) / 1000 : 0)
 
-/**
- * Découpe le corps d'un vers en mots horodatés, s'il en porte.
- *
- * Un repère suivi de rien n'est pas un mot vide : c'est la fin du vers. Sans
- * elle, le remplissage du dernier mot s'étirerait jusqu'au vers suivant, silence
- * compris.
- */
+/** Découpe un vers en mots horodatés, s'il en porte. Un repère sans mot marque la fin du vers. */
 function analyserMots(corps: string): Pick<LigneParole, "texte" | "fin" | "mots"> {
   MOTIF_MOT.lastIndex = 0
   const reperes: { temps: number; repere: number; texte: number }[] = []
@@ -75,17 +64,8 @@ function analyserMots(corps: string): Pick<LigneParole, "texte" | "fin" | "mots"
 }
 
 /**
- * Analyse un fichier de paroles, synchronisé ou non.
- *
- * Tous les fournisseurs ne publient pas de version horodatée : LRCLIB sert
- * souvent du texte brut. Aucune piste du site n'est dans ce cas aujourd'hui,
- * mais le repli reste — un `.lrc` déposé à la main sans horloge doit s'afficher
- * en bloc défilant plutôt que de passer pour un fichier cassé.
- *
- * Les lignes vides d'un fichier synchronisé sont conservées : elles marquent
- * les silences, et sans elles la dernière phrase resterait affichée pendant
- * tout un pont instrumental. Dans un texte simple, elles ne servent à rien et
- * sont écartées.
+ * Analyse un fichier de paroles, horodaté ou en texte brut.
+ * Les lignes vides ne sont gardées que s'il est horodaté : elles marquent les silences.
  */
 export function analyserParoles(source: string): Paroles {
   const lignes: LigneParole[] = []
@@ -131,15 +111,7 @@ export function indexLigneCourante(lignes: LigneParole[], temps: number): number
   return courant
 }
 
-/**
- * Fenêtre de chant de chaque mot du vers, en secondes.
- *
- * Les `.lrc` fabriqués en local portent un horodatage par mot : on le suit tel
- * quel. Ceux de LRCLIB n'ont qu'un repère par vers ; faute de mieux, la durée du
- * vers y est répartie au prorata du nombre de lettres. C'est grossier — jusqu'à
- * deux secondes d'écart sur un vers suivi d'un silence — mais ça vaut mieux
- * qu'un vers qui s'allume d'un bloc.
- */
+/** Début et fin de chaque mot, en secondes. Sans repère par mot, la durée du vers est répartie selon le nombre de lettres. */
 export function fenetresDesMots(
   lignes: LigneParole[],
   rang: number,

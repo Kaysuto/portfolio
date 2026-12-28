@@ -130,15 +130,15 @@ export default function MentionsLegales() {
                     <li className="flex gap-3">
                       <span className="text-accent-texte mt-0.5">•</span>
                       {t(
-                        <span><span className="text-foreground font-medium">Données de navigation</span> — adresse IP et pages consultées, collectées automatiquement par le serveur et par Cloudflare à des fins techniques et de sécurité. Durée de conservation : 30 jours.</span>,
-                        <span><span className="text-foreground font-medium">Browsing data</span> — IP address and pages visited, collected automatically by the server and by Cloudflare for technical and security purposes. Retention period: 30 days.</span>
+                        <span><span className="text-foreground font-medium">Données de navigation</span> : adresse IP et pages consultées, collectées automatiquement par le serveur et par Cloudflare à des fins techniques et de sécurité. Durée de conservation : 30 jours.</span>,
+                        <span><span className="text-foreground font-medium">Browsing data</span>: IP address and pages visited, collected automatically by the server and by Cloudflare for technical and security purposes. Retention period: 30 days.</span>
                       )}
                     </li>
                     <li className="flex gap-3">
                       <span className="text-accent-texte mt-0.5">•</span>
                       {t(
-                        <span><span className="text-foreground font-medium">Avis sur le portfolio</span> — si vous notez le site, seule la note (de 1 à 5) et sa date sont enregistrées chez Supabase (région UE), sans nom, adresse e-mail ni adresse IP associés. Le site n'en publie que la moyenne et le nombre.</span>,
-                        <span><span className="text-foreground font-medium">Portfolio ratings</span> — if you rate the site, only the rating (1 to 5) and its date are stored with Supabase (EU region), with no name, email address or IP address attached. The site only publishes the average and the count.</span>
+                        <span><span className="text-foreground font-medium">Avis sur le portfolio</span> : si vous notez le site, seule la note (de 1 à 5) et sa date sont enregistrées chez Supabase (région UE), sans nom, adresse e-mail ni adresse IP associés. Le site n'en publie que la moyenne et le nombre.</span>,
+                        <span><span className="text-foreground font-medium">Portfolio ratings</span>: if you rate the site, only the rating (1 to 5) and its date are stored with Supabase (EU region), with no name, email address or IP address attached. The site only publishes the average and the count.</span>
                       )}
                     </li>
                   </ul>
@@ -156,15 +156,15 @@ export default function MentionsLegales() {
                     <li className="flex gap-3">
                       <span className="text-accent-texte mt-0.5">•</span>
                       {t(
-                        <span><span className="text-foreground font-medium">Préférence de thème</span> (clair / sombre) — stockée dans votre navigateur (cookie + localStorage), sans transmission à un serveur tiers. Ce cookie est exempté de consentement au titre de l'article 82 de la loi Informatique et Libertés.</span>,
-                        <span><span className="text-foreground font-medium">Theme preference</span> (light / dark) — stored in your browser (cookie + localStorage) and never sent to a third-party server. This cookie is exempt from consent under Article 82 of the French Data Protection Act (loi Informatique et Libertés).</span>
+                        <span><span className="text-foreground font-medium">Préférence de thème</span> (clair / sombre) : stockée dans votre navigateur (cookie + localStorage), sans transmission à un serveur tiers. Ce cookie est exempté de consentement au titre de l'article 82 de la loi Informatique et Libertés.</span>,
+                        <span><span className="text-foreground font-medium">Theme preference</span> (light / dark): stored in your browser (cookie + localStorage) and never sent to a third-party server. This cookie is exempt from consent under Article 82 of the French Data Protection Act (loi Informatique et Libertés).</span>
                       )}
                     </li>
                     <li className="flex gap-3">
                       <span className="text-accent-texte mt-0.5">•</span>
                       {t(
-                        <span><span className="text-foreground font-medium">Langue et lecteur audio</span> — la langue choisie (français / anglais), la dernière piste écoutée et le volume, ainsi que la note déjà donnée au portfolio, stockés uniquement dans votre navigateur (localStorage), sans transmission à un serveur. Également exemptés de consentement.</span>,
-                        <span><span className="text-foreground font-medium">Language and audio player</span> — your chosen language (French / English), the last track played and the volume, plus any rating you already gave the portfolio, stored only in your browser (localStorage) and never sent to a server. Also exempt from consent.</span>
+                        <span><span className="text-foreground font-medium">Langue et lecteur audio</span> : la langue choisie (français / anglais), la dernière piste écoutée et le volume, ainsi que la note déjà donnée au portfolio, stockés uniquement dans votre navigateur (localStorage), sans transmission à un serveur. Également exemptés de consentement.</span>,
+                        <span><span className="text-foreground font-medium">Language and audio player</span>: your chosen language (French / English), the last track played and the volume, plus any rating you already gave the portfolio, stored only in your browser (localStorage) and never sent to a server. Also exempt from consent.</span>
                       )}
                     </li>
                   </ul>

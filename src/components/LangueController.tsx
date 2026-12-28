@@ -9,12 +9,7 @@ const LANGUES: { code: Langue; nom: string }[] = [
   { code: "en", nom: "English" },
 ]
 
-/**
- * Choix de la langue, dans le pied de page. La langue est d'abord détectée
- * depuis le navigateur (voir `lib/langue.ts`) : ce sélecteur ne sert qu'à la
- * corriger, il n'a donc plus sa place dans la barre de navigation. Une pastille
- * glisse sous la langue active.
- */
+/** Choix de la langue, pour corriger celle détectée depuis le navigateur (`lib/langue.ts`). */
 export function LangueController() {
   const { langue, setLangue, t } = useLangue()
 

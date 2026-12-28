@@ -211,14 +211,7 @@ export function ContactSection() {
       >
         <SectionHeading
           className="text-center [&_p]:mx-auto"
-          title={t(
-            "Travaillons ensemble.",
-            "Let's work together."
-          )}
-          lead={t(
-            "Un projet, une question, ou juste un bonjour\u00a0: écris-moi, par le formulaire ou là où tu préfères.",
-            "A project, a question or just a hello: write to me, with the form or wherever you prefer."
-          )}
+          title={t("Me contacter", "Contact me")}
         />
 
         <motion.div variants={fadeInUp} className="mx-auto max-w-3xl">

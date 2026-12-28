@@ -24,12 +24,7 @@ const LIENS_ROUTES: NavLink[] = [
   { href: "/bio", id: "bio", label: { fr: "Bio", en: "Bio" }, icon: BookOpen },
 ]
 
-/**
- * La barre d'onglets mobile n'a ni « Stack » ni « Loisirs » : avec la langue et
- * le thème, ils auraient fait des cellules où plus aucun libellé ne tient. Les
- * sections gardent leur place dans l'espion de défilement et dans la barre
- * desktop, et le pied de page en donne le raccourci.
- */
+/** Sans « Stack » ni « Loisirs » sur mobile, faute de place : le pied de page y mène. */
 const LIENS_MOBILE = [...LIENS_DEFILEMENT.filter(lien => lien.id !== "stack" && lien.id !== "loisirs"), ...LIENS_ROUTES]
 
 /** Entrée de la barre desktop, partagée par le groupe d'ancres et celui des pages. */
@@ -149,12 +144,7 @@ export function Navbar() {
 
   return (
     <>
-      {/*
-        ══ Desktop : îlot flottant ══
-        L'enveloppe `fixed` est transparente et ne capte pas les clics ; seul
-        l'îlot en `w-fit` est visible et interactif, ce qui laisse la page
-        défiler librement de part et d'autre.
-      */}
+      {/* Grand écran. L'enveloppe `fixed` laisse passer les clics, seul l'îlot les capte. */}
       <div className="fixed top-4 inset-x-0 z-40 hidden md:flex justify-center px-4 pointer-events-none">
         <motion.header
           initial={{ y: -20, opacity: 0 }}
@@ -176,12 +166,7 @@ export function Navbar() {
               aria-hidden="true"
             />
 
-            {/*
-              Deux groupes distincts, séparés par un filet : à gauche les
-              ancres qui font défiler l'accueil, à droite les pages qui ont
-              leur propre URL. Les mêler dans une liste unique laissait croire
-              que « CV » et « Bio » étaient des sections de la page d'accueil.
-            */}
+            {/* À gauche les sections de l'accueil, à droite les pages. */}
             <ul className="flex items-center gap-0.5" aria-label={t("Sections de l'accueil", "Home sections")}>
               {LIENS_DEFILEMENT.map(lien => (
                 <li key={lien.id}>
@@ -223,17 +208,7 @@ export function Navbar() {
         </motion.header>
       </div>
 
-      {/*
-        ══ Mobile : barre d'onglets flottante ══
-        Six colonnes de largeur égale et libellés toujours visibles : n'afficher
-        le libellé que sur l'onglet actif faisait sauter la largeur des voisins à
-        chaque défilement.
-
-        Il n'y a volontairement pas d'îlot en haut sur mobile : deux barres
-        simultanées à l'écran, c'était une de trop. Le contrôleur de thème a
-        rejoint cette barre, et la progression de lecture s'est déplacée sur son
-        arête haute, là où elle borde le contenu qui défile.
-      */}
+      {/* Mobile. Libellés toujours visibles : les afficher sur le seul onglet actif faisait sauter les voisins. */}
       <motion.nav
         initial={{ y: 20, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}

@@ -1,9 +1,6 @@
 /**
- * Avis des visiteurs : une note de 1 à 5, stockée dans Supabase.
- *
- * Appels directs à l'API REST de Supabase avec la clé publique : pas de
- * dépendance à ajouter, et la sécurité est portée par la base (table en
- * insertion seule, moyenne servie par une fonction, voir `supabase/avis.sql`).
+ * Notes des visiteurs, de 1 à 5, par l'API REST de Supabase et sa clé publique.
+ * Les droits sont gérés par la base, voir `supabase/avis.sql`.
  */
 
 const URL_SUPABASE = import.meta.env.VITE_SUPABASE_URL as string | undefined

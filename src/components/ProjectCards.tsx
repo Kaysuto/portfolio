@@ -85,7 +85,7 @@ function CartePhare({ project }: { project: Project }) {
         <div className="mt-auto flex items-center justify-between gap-4 pt-4">
           <span className="font-mono text-xs text-muted-foreground">{new Date(project.created_at).getFullYear()}</span>
           <span aria-hidden="true" className="flex items-center gap-1.5 rounded-full bg-foreground px-3.5 py-1.5 text-xs font-medium text-background">
-            {t("Lire l'étude de cas", "Read the case study")}
+            {t("Voir le projet", "View project")}
             <ArrowRight className="size-3.5 transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover/carte:translate-x-0.5" />
           </span>
         </div>
@@ -94,11 +94,7 @@ function CartePhare({ project }: { project: Project }) {
   )
 }
 
-/**
- * Au survol de la grille, la carte visée reste nette et les autres s'effacent :
- * le regard suit la souris. Les variantes `hover` de Tailwind 4 ne jouent
- * qu'avec une vraie souris, donc rien ne reste estompé après un toucher.
- */
+/** Au survol, les autres cartes s'estompent. Sans effet au doigt. */
 function CarteProjet({ project }: { project: Project }) {
   const { t, l } = useLangue()
 
@@ -115,7 +111,7 @@ function CarteProjet({ project }: { project: Project }) {
             <h3 className="truncate text-sm font-semibold tracking-tight text-foreground">
               <Link to={`/projets/${project.slug}`} onFocus={prechargerPage} className={LIEN_PRINCIPAL}>
                 {project.title}
-                <span className="sr-only">{t(" : voir l'étude de cas", ": view the case study")}</span>
+                <span className="sr-only">{t(" : voir le projet", ": view project")}</span>
               </Link>
             </h3>
             <p className="truncate text-xs text-muted-foreground">{l(project.accroche)}</p>

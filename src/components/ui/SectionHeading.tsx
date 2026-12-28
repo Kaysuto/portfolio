@@ -9,11 +9,7 @@ interface SectionHeadingProps {
   className?: string
 }
 
-/**
- * En-tête de section commun à tout le site : un titre aligné à gauche qui se
- * lève derrière un masque, comme un volet, et un chapeau optionnel. Pas de
- * numérotation : les sections se lisent à leur titre.
- */
+/** Titre de section, avec un chapeau optionnel. */
 export function SectionHeading({ title, lead, className }: SectionHeadingProps) {
   const mouvementReduit = useReducedMotion()
 

@@ -13,13 +13,10 @@ import { cn } from "@/lib/utils"
  * jamais nommé : c'est privé.
  */
 const PRESENTATION: Bilingue = {
-  fr: "On me connaît sous le pseudo Kaysuto, mais tout le monde m'appelle Kimiya. À 24 ans, j'ai déjà trois ans de datacenter derrière moi. Aujourd'hui informaticien polyvalent, je jongle entre le support, le réseau et les applis internes. À côté, je code depuis 13 ans, avec pas mal d'automatisation pour aller plus vite. Je conçois mes projets, je les développe, je les héberge sur mes propres serveurs et je les maintiens.",
-  en: "I go by Kaysuto online, but everyone calls me Kimiya. At 24, I already have three years in a data center behind me. Now an IT generalist, I juggle support, networking and internal apps. On the side, I've been coding for 13 years, with plenty of automation to move faster. I design my projects, build them, host them on my own servers and keep them running.",
+  fr: "Moi c'est Kimiya, Kaysuto en ligne. J'ai 24 ans et je suis informaticien polyvalent : support, réseau et applis internes, après trois ans comme technicien datacenter. Je code depuis 13 ans, surtout sur mes propres projets, que j'héberge sur mes serveurs. J'automatise pas mal de choses pour aller plus vite.",
+  en: "I'm Kimiya, Kaysuto online. I'm 24 and I work as an IT generalist: support, networking and internal apps, after three years as a data center technician. I've been coding for 13 years, mostly on my own projects, which I host on my own servers. I automate a lot of things to save time.",
 }
-/**
- * D'où vient chaque compétence. Deux diplômes, un poste en datacenter, et le
- * développement fullstack, appris sur mes propres projets.
- */
+/** D'où vient chaque compétence. */
 const PARCOURS: { quand: Bilingue; source: Bilingue; acquis: Bilingue; icone: LucideIcon }[] = [
   {
     quand: { fr: "2020", en: "2020" },
@@ -52,13 +49,7 @@ const PARCOURS: { quand: Bilingue; source: Bilingue; acquis: Bilingue; icone: Lu
 
 const TUILE = "rounded-2xl border border-border bg-card"
 
-/**
- * Le parcours en onglets, façon stories : la barre de l'étape affichée se
- * remplit, et l'étape suivante prend la place à la fin. Le défilement s'arrête
- * au survol, au focus, hors de l'écran, et pour de bon dès qu'on choisit une
- * étape. Sous « réduire les animations », la barre ne se remplit pas : rien ne
- * défile tout seul.
- */
+/** Le parcours en onglets qui défilent seuls. Pause au survol, au focus et hors écran ; arrêt dès qu'on choisit une étape. */
 function Parcours() {
   const { t, l } = useLangue()
   const [etape, setEtape] = useState(0)
@@ -153,9 +144,6 @@ function Parcours() {
               <span className="sr-only">{l(quand)} : </span>
               <span className="block text-lg font-semibold tracking-tight text-foreground text-balance md:text-2xl">{l(acquis)}</span>
               <span className="mt-1 block text-sm/relaxed text-muted-foreground text-pretty">{l(source)}</span>
-            </span>
-            <span aria-hidden="true" className="hidden font-mono text-4xl font-medium tabular-nums text-foreground/10 sm:block">
-              {String(etape + 1).padStart(2, "0")}
             </span>
           </motion.div>
         </AnimatePresence>

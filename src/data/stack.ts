@@ -21,8 +21,8 @@ export const STRATES: Strate[] = [
     id: "interface",
     title: { fr: "Frontend & Design", en: "Frontend & Design" },
     resume: {
-      fr: "Mes interfaces, du site web à l'app de bureau, avec leurs animations et leurs tests.",
-      en: "My interfaces, from websites to desktop apps, with their animations and tests.",
+      fr: "Sites web et apps de bureau.",
+      en: "Websites and desktop apps.",
     },
     techs: [
       { name: "React", slug: "react", url: "https://react.dev" },
@@ -36,8 +36,8 @@ export const STRATES: Strate[] = [
     id: "services",
     title: { fr: "Backend & Cloud", en: "Backend & Cloud" },
     resume: {
-      fr: "Les API, les bases de données, les paiements et les bots qui font tourner mes projets.",
-      en: "The APIs, databases, payments and bots that keep my projects running.",
+      fr: "API, bases de données, paiements et bots.",
+      en: "APIs, databases, payments and bots.",
     },
     techs: [
       { name: "Node.js", slug: "nodedotjs", url: "https://nodejs.org" },
@@ -51,8 +51,8 @@ export const STRATES: Strate[] = [
     id: "socle",
     title: { fr: "Infrastructure & DevOps", en: "Infrastructure & DevOps" },
     resume: {
-      fr: "Les serveurs que je monte et sécurise, les conteneurs, et la CI qui déploie le tout.",
-      en: "The servers I set up and secure, the containers, and the CI that deploys it all.",
+      fr: "Serveurs, conteneurs et CI.",
+      en: "Servers, containers and CI.",
     },
     techs: [
       { name: "Linux", slug: "linux", url: "https://www.linux.org" },

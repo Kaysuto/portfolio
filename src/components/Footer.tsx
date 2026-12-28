@@ -55,12 +55,7 @@ export function Footer() {
   const navigate = useNavigate()
   const { pathname } = useLocation()
 
-  /*
-    Même trajet que les liens de la barre de navigation : `scrollIntoView` et le
-    `scroll-margin-top` des sections. Hors de l'accueil (CV, Bio), la section
-    n'existe pas : la cible passe par `scrollToSection`, que la navbar consomme
-    une fois revenue sur « / ». Sans ce relais, les liens ne faisaient rien.
-  */
+  /* Hors de l'accueil, la section n'existe pas : la cible passe par `scrollToSection`, lu par la navbar au retour sur « / ». */
   const defilerVersSection = (id: string) => {
     if (pathname !== "/") {
       sessionStorage.setItem("scrollToSection", id)

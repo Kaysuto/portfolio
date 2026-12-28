@@ -15,17 +15,8 @@ const variantesPage = {
 };
 
 /**
- * Seul le contenu de page est animé.
- *
- * Auparavant chaque `Route` montait sa propre instance de `Layout`, si bien que
- * la barre de navigation et le pied de page étaient détruits puis reconstruits
- * à chaque navigation — et surtout, ils se retrouvaient à l'intérieur du bloc
- * animé. Or un ancêtre porteur d'un `transform` devient le bloc conteneur de
- * ses descendants `position: fixed` : le temps de la transition, la barre
- * cessait d'être ancrée au viewport et traversait l'écran (mesuré : de -797 px
- * à 12 px depuis une page défilée).
- *
- * `Layout` est donc monté une seule fois, au-dessus des routes.
+ * `Layout` est monté une seule fois, hors du bloc animé : un parent avec `transform` décrocherait
+ * la barre de navigation `fixed` pendant la transition.
  */
 const RoutesAnimees: React.FC = () => {
   const location = useLocation();
@@ -39,12 +30,7 @@ const RoutesAnimees: React.FC = () => {
         animate="enter"
         exit="exit"
       >
-        {/*
-          Une seule frontière `Suspense` au-dessus des routes : les trois pages
-          à la demande partagent la même attente, et l'accueil — importé
-          directement — n'a pas de chunk à attendre ici (ses sections ont leurs
-          propres frontières).
-        */}
+        {/* Un seul `Suspense` pour toutes les pages chargées à la demande. */}
         <Suspense fallback={<SqueletteRoute />}>
           <Routes location={location}>
             <Route path="/" element={<PortfolioApp />} />

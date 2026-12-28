@@ -2,16 +2,8 @@ import { useSyncExternalStore } from "react"
 import { flushSync } from "react-dom"
 
 /**
- * Langue du site : français ou anglais.
- *
- * Un petit magasin partagé plutôt qu'un contexte React : n'importe quel
- * composant lit la langue avec `useLangue()` sans fournisseur à monter, et le
- * code hors React (schéma du formulaire, titre de l'onglet) passe par
- * `langueCourante()`.
- *
- * Première visite : les langues préférées du navigateur décident, dans leur
- * ordre — la première qui est le français ou l'anglais l'emporte, l'anglais
- * sinon. Un choix fait dans le pied de page est ensuite mémorisé.
+ * Langue du site : celle du navigateur à la première visite (anglais par défaut), puis le choix mémorisé.
+ * Magasin partagé plutôt qu'un contexte : `langueCourante()` sert aussi au code hors React.
  */
 export type Langue = "fr" | "en"
 
@@ -62,12 +54,7 @@ export function setLangue(langue: Langue) {
     flushSync(() => abonnes.forEach((prevenir) => prevenir()))
   }
 
-  /*
-    Transition de vue native : le navigateur photographie la page, applique la
-    nouvelle langue, puis passe de l'une à l'autre (fondu flouté, voir
-    `html[data-transition="langue"]` dans index.css). Sans l'API, ou sous
-    « réduire les animations », le texte change simplement d'un coup.
-  */
+  /* Fondu entre les deux langues, voir `html[data-transition="langue"]` dans index.css. */
   const racine = document.documentElement
   if (!document.startViewTransition || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     appliquer()

@@ -1,10 +1,6 @@
 import { lazy } from 'react'
 
-/**
- * Routes secondaires chargées à la demande (code-splitting).
- * Chaque entrée expose un `preload()` pour précharger le chunk au survol
- * du lien correspondant dans la navbar → navigation quasi instantanée.
- */
+/** Pages chargées à la demande. `preload()` les précharge au survol de leur lien. */
 
 const importBio = () => import('@/pages/BioPage')
 const importCV = () => import('@/pages/CVPage')

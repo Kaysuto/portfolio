@@ -9,12 +9,7 @@ const motMontant: Variants = {
   visible: { y: "0%", transition: { duration: 0.7, ease: EASE_OUT } },
 }
 
-/**
- * Paragraphe dont les mots montent un à un derrière un masque, en vague, la
- * première fois qu'il entre à l'écran. Le texte complet est donné une fois aux
- * technologies d'assistance ; les mots animés leur sont masqués. Sous
- * « réduire les animations », il s'affiche directement.
- */
+/** Paragraphe dont les mots montent un à un. Le texte complet est donné une fois aux lecteurs d'écran. */
 export function ParagrapheRevele({ texte, className }: { texte: string; className?: string }) {
   const mots = texte.split(" ")
   return (

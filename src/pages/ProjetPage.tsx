@@ -143,7 +143,7 @@ function EtudeDeCas({ project }: { project: Project }) {
         </motion.section>
 
         <motion.section variants={montee} className={BLOC}>
-          <h2 className={ETIQUETTE}>{t("Sous le capot", "Under the hood")}</h2>
+          <h2 className={ETIQUETTE}>{t("Côté technique", "How it's built")}</h2>
           <ul className="mt-3 flex flex-wrap gap-1.5">
             {project.tech_stack.map((tech) => (
               <li key={tech} className="rounded-md border border-border bg-muted/50 px-2 py-1 font-mono text-xs text-foreground">
